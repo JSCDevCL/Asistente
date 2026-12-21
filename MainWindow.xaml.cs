@@ -38,6 +38,7 @@ public sealed partial class MainWindow : Window
             new("Fallos y pantallazos azules", "Apagados inesperados y BSOD", "\uE783", () => new CrashPage(), "Diagnóstico"),
             new("Controladores", "Drivers con problemas y respaldo", "\uE964", () => new DriversPage(), "Diagnóstico"),
 
+            new("Archivos grandes y duplicados", "Qué ocupa más espacio", "\uE838", () => new BigFilesPage(), "Mantenimiento"),
             new("Privacidad y ajustes", "Punto de restauración y ajustes", "\uE713", () => new TweaksPage(), "Mantenimiento"),
             new("Limpieza de disco", "Temporales, papelera y cachés", "\uE74D", () => new CleanupPage(), "Mantenimiento"),
             new("Reparación de Windows", "SFC, DISM, impresión y más", "\uE90F", () => new RepairPage(), "Mantenimiento"),

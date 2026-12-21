@@ -55,7 +55,8 @@ public sealed partial class PackageList : StackPanel
 
     /// <summary>Confirma y ejecuta la acción sobre lo marcado, de uno en uno.</summary>
     public async Task<bool> RunSelectedAsync(
-        string verb, string warning, Func<WingetApp, Task<(bool Success, string Message)>> action)
+        string verb, string warning, Func<WingetApp, Task<(bool Success, string Message)>> action,
+        List<string>? succeeded = null)
     {
         var selected = _items.Where(i => i.Box.IsChecked == true && i.App is not null).ToList();
         if (selected.Count == 0)
@@ -93,6 +94,7 @@ public sealed partial class PackageList : StackPanel
                 if (success)
                 {
                     ok++;
+                    succeeded?.Add(item.Name);
                     item.Box.IsChecked = false;
                     item.Box.IsEnabled = false;
                 }

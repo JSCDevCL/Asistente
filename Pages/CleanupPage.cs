@@ -9,6 +9,7 @@ public sealed partial class CleanupPage : ModulePage
 {
     private readonly CheckBox _temp = new() { IsChecked = true };
     private readonly CheckBox _bin = new() { IsChecked = false };
+    private readonly List<(Browser Browser, CheckBox Box)> _browsers = [];
     private readonly TextBlock _summary = Kit.Muted("Pulsa «Analizar» para saber cuánto se puede liberar.");
 
     public CleanupPage() : base("Limpieza de disco", "Primero se calcula; nada se borra sin tu confirmación.")
@@ -18,7 +19,16 @@ public sealed partial class CleanupPage : ModulePage
 
         _temp.Content = "Archivos temporales del usuario (con más de 24 horas)";
         _bin.Content = "Vaciar la papelera (no se puede deshacer)";
-        Body.Children.Add(Kit.Card(Kit.Stack(8, _temp, _bin, _summary)));
+        var options = Kit.Stack(8, _temp, _bin);
+        foreach (var browser in BrowserCache.Installed())
+        {
+            var box = new CheckBox { IsChecked = true, Content = $"Caché de {browser.Name}" };
+            Kit.Tip(box, "Solo archivos temporales de páginas ya visitadas. No se tocan contraseñas, cookies, historial ni favoritos. Las webs pueden tardar un poco más en abrir la primera vez.");
+            _browsers.Add((browser, box));
+            options.Children.Add(box);
+        }
+        options.Children.Add(_summary);
+        Body.Children.Add(Kit.Card(options));
 
         Body.Children.Add(Kit.ActionCard("Temporales de Windows", $"Vacía {WindowsTemp}. Pide administrador.",
             Kit.Button("Limpiar", () => AdminAsync($"Se borrarán los archivos de {WindowsTemp} que no estén en uso.",
@@ -62,13 +72,20 @@ public sealed partial class CleanupPage : ModulePage
     {
         _summary.Text = "Calculando…";
         var (temp, bin) = await Task.Run(Measure);
-        _summary.Text = $"Temporales: {Size(temp)}   ·   Papelera: {Size(bin)}";
+        var sizes = await Task.Run(() => _browsers.Select(b => BrowserCache.Size(b.Browser)).ToList());
+        for (var i = 0; i < _browsers.Count; i++)
+        {
+            _browsers[i].Box.Content = $"Caché de {_browsers[i].Browser.Name} ({Size(sizes[i])})";
+        }
+        _summary.Text = $"Temporales: {Size(temp)}   ·   Papelera: {Size(bin)}"
+            + (_browsers.Count > 0 ? $"   ·   Navegadores: {Size(sizes.Sum())}" : "");
     }
 
     private async Task CleanAsync()
     {
         bool temp = _temp.IsChecked == true, bin = _bin.IsChecked == true;
-        if (!temp && !bin)
+        var chosen = _browsers.Where(b => b.Box.IsChecked == true).Select(b => b.Browser).ToList();
+        if (!temp && !bin && chosen.Count == 0)
         {
             return;
         }
@@ -76,6 +93,11 @@ public sealed partial class CleanupPage : ModulePage
         var (tempSize, binSize) = await Task.Run(Measure);
         var text = (temp ? $"• Temporales: {Size(tempSize)}\n" : "")
                  + (bin ? $"• Papelera: {Size(binSize)} (se elimina de forma definitiva)\n" : "");
+        foreach (var browser in chosen)
+        {
+            var size = await Task.Run(() => BrowserCache.Size(browser));
+            text += $"• Caché de {browser.Name}: {Size(size)}" + (BrowserCache.IsRunning(browser) ? " (está abierto: lo que use se conservará)" : "") + "\n";
+        }
         if (!await Kit.ConfirmAsync(this, "¿Borrar estos archivos?", text, "Borrar"))
         {
             return;
@@ -102,6 +124,10 @@ public sealed partial class CleanupPage : ModulePage
                 }
                 return total;
             });
+        }
+        foreach (var browser in chosen)
+        {
+            freed += await Task.Run(() => BrowserCache.Clear(browser));
         }
         if (bin && SHEmptyRecycleBin(IntPtr.Zero, null, 0x7) == 0)
         {

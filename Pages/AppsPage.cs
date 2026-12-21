@@ -119,8 +119,13 @@ public sealed partial class AppsPage : ModulePage
         {
             if (Uninstalling)
             {
+                var removed = new List<string>();
                 await _list.RunSelectedAsync("Desinstalar",
-                    "Se quitarán del equipo. Revisa la lista: no se puede deshacer.", WingetService.UninstallAsync);
+                    "Se quitarán del equipo. Revisa la lista: no se puede deshacer.", WingetService.UninstallAsync, removed);
+                if (removed.Count > 0 && await LeftoversDialog.OfferAsync(this, removed) is { } summary)
+                {
+                    Notify(summary);
+                }
             }
             else
             {
