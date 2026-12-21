@@ -18,7 +18,7 @@ Las funciones están agrupadas en el menú de la izquierda. Cada una explica en 
 |---|---|
 | **Actualizaciones** | Muestra qué programas tienen versión nueva (usa `winget`), con su icono. Puedes actualizar uno, varios o todos, y también omitir una versión o no actualizar nunca un programa. |
 | **Instalar y desinstalar** | Busca programas en el catálogo de winget y los instala o los quita con casillas. |
-| **Apps preinstaladas** 🆕 *Nuevo en v1.0.1* | Quita para tu usuario las aplicaciones que trae Windows (noticias, juegos, Clipchamp…), separando las que conviene revisar antes. Se reinstalan desde Microsoft Store. |
+| **Apps preinstaladas** | Quita para tu usuario las aplicaciones que trae Windows (noticias, juegos, Clipchamp…), separando las que conviene revisar antes. Se reinstalan desde Microsoft Store. |
 | **Kit para PC nuevo** | Perfiles de instalación listos (Gamer, Desarrollo, Oficina, Multimedia, o el tuyo). Eliges un perfil y se instala todo de una vez. Se pueden exportar para llevarlos a otro PC. |
 | **Programas de inicio** | Qué arranca con Windows, con su icono; permite activar o desactivar cada programa. |
 
@@ -39,7 +39,7 @@ Las funciones están agrupadas en el menú de la izquierda. Cada una explica en 
 </details>
 
 <details>
-<summary><b>Apps preinstaladas</b> 🆕</summary>
+<summary><b>Apps preinstaladas</b></summary>
 
 ![Apps preinstaladas](docs/img/preinstaladas.png)
 
@@ -112,7 +112,7 @@ Las funciones están agrupadas en el menú de la izquierda. Cada una explica en 
 
 | Módulo | Para qué sirve |
 |---|---|
-| **Privacidad y ajustes** 🆕 *Nuevo en v1.0.1* | Crea puntos de restauración y activa o deshace ajustes de privacidad y del Explorador (publicidad, diagnóstico, extensiones de archivo, menú contextual clásico). |
+| **Privacidad y ajustes** | Crea puntos de restauración y activa o deshace ajustes de privacidad y del Explorador (publicidad, diagnóstico, extensiones de archivo, menú contextual clásico). |
 | **Limpieza de disco** | Primero calcula cuánto se puede liberar; no borra nada sin tu confirmación. |
 | **Reparación de Windows** | SFC, DISM y reparación de impresión, entre otras. |
 | **Windows Update** | Actualizaciones pendientes, historial y reparación del servicio. |
@@ -124,7 +124,7 @@ Las funciones están agrupadas en el menú de la izquierda. Cada una explica en 
 <sub>Pulsa en el nombre para ver la captura.</sub>
 
 <details>
-<summary><b>Privacidad y ajustes</b> 🆕</summary>
+<summary><b>Privacidad y ajustes</b></summary>
 
 ![Privacidad y ajustes](docs/img/ajustes.png)
 
@@ -277,7 +277,23 @@ En **Actualizaciones**, el botón **⋯** de cada programa permite **omitir esa 
 
 ### Actualizar la propia aplicación
 
-En **Acerca de la app** pulsa **Comprobar actualizaciones**. Si hay una versión nueva, la app te lo indica con sus novedades y un botón **Actualizar**: descarga la versión, comprueba su integridad, se reemplaza a sí misma y se vuelve a abrir. No tienes que configurar nada. Las versiones se publican en las [Releases del proyecto](https://github.com/JSCDevCL/Asistente/releases), y cuando hay una nueva el menú lo marca con «(nueva versión)».
+Al abrir la app, si hay una versión nueva, aparece un **aviso** (una sola vez por versión; «Más tarde» no vuelve a molestar). 🆕 *Nuevo en v1.0.2*
+
+<details>
+<summary><b>Aviso de versión nueva</b> 🆕</summary>
+
+![Aviso de versión nueva](docs/img/aviso-version.png)
+
+</details>
+
+En **Acerca de la app** pulsa **Comprobar actualizaciones**. Si hay una versión nueva, la app muestra sus **novedades con formato** 🆕 *Nuevo en v1.0.2* y un botón **Actualizar**: descarga la versión, comprueba su integridad, se reemplaza a sí misma y se vuelve a abrir. No tienes que configurar nada. Las versiones se publican en las [Releases del proyecto](https://github.com/JSCDevCL/Asistente/releases), y cuando hay una nueva el menú lo marca con «(nueva versión)».
+
+<details>
+<summary><b>Novedades de la versión en la app</b> 🆕</summary>
+
+![Novedades de la versión](docs/img/notas-version.png)
+
+</details>
 
 ---
 
