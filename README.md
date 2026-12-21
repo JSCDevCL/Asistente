@@ -283,6 +283,10 @@ JSCDev Asistente **está en fase de desarrollo**. Algunas funciones podrían ten
 
 Las capturas de este documento fueron editadas para ocultar datos personales.
 
+## Licencia
+
+Este proyecto se distribuye bajo la [licencia MIT](LICENSE): puedes usarlo, copiarlo y modificarlo libremente, conservando el aviso de copyright.
+
 ---
 
-<sub>© JSCDev. «Windows», «ASUS» y los demás nombres citados pertenecen a sus respectivos dueños.</sub>
+<sub>© JSCDevCL. «Windows», «ASUS» y los demás nombres citados pertenecen a sus respectivos dueños.</sub>
