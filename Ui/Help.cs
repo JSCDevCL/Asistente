@@ -15,7 +15,7 @@ public static class Help
     private static readonly Dictionary<string, string> ModuleTexts = new()
     {
         ["Actualizaciones"] = "Busca los programas instalados que tienen una versión más nueva (usa winget, el instalador de Microsoft). Marca los que quieras y pulsa «Actualizar seleccionados». Con el botón ⋯ de cada fila puedes omitir una versión o no actualizar nunca ese programa.",
-        ["Instalar y desinstalar"] = "Busca programas en el catálogo de winget para instalarlos, o elige «Desinstalar» para ver los que ya tienes y quitarlos. Siempre se pide confirmación.",
+        ["Instalar y desinstalar"] = "Busca programas en el catálogo de winget para instalarlos, o elige «Desinstalar» para ver los que ya tienes y quitarlos. Siempre se pide confirmación. Tras desinstalar, la app puede ofrecerte mandar a la papelera las carpetas que el programa dejó.",
         ["Apps preinstaladas"] = "Muestra las aplicaciones que vienen con Windows y que se pueden quitar, por ejemplo juegos de cartas o noticias. Se quitan solo para tu usuario y se pueden reinstalar desde Microsoft Store.",
         ["Kit para PC nuevo"] = "Instala de una vez los programas de un perfil (Gamer, Desarrollo, Oficina, Multimedia o el tuyo). Puedes añadir o quitar programas y exportar el perfil para llevarlo a otro equipo.",
         ["Programas de inicio"] = "Los programas con el interruptor activado se abren solos al iniciar sesión y pueden retrasar el arranque. Desactivar uno no lo desinstala y se puede revertir en cualquier momento.",
@@ -24,7 +24,7 @@ public static class Help
         ["Salud del equipo"] = "Revisión rápida que no modifica nada: estado del disco, espacio libre, batería, antivirus, reinicios pendientes y errores del sistema de las últimas 24 horas.",
         ["Fallos y pantallazos azules"] = "Muestra los apagados inesperados y pantallazos azules (BSOD) de los últimos 90 días, con el significado del código de error. Úsalo para saber por qué se reinició el equipo.",
         ["Controladores (drivers)"] = "Lista los dispositivos con problemas y los controladores de fabricantes más antiguos. Un driver antiguo no siempre es un problema: actualízalo solo si el dispositivo falla. También puedes respaldarlos.",
-        ["Limpieza de disco"] = "Primero calcula cuánto espacio se puede liberar y no borra nada sin tu confirmación. Los archivos temporales son restos de programas que ya no se necesitan.",
+        ["Limpieza de disco"] = "Primero calcula cuánto espacio se puede liberar y no borra nada sin tu confirmación. Los archivos temporales son restos de programas que ya no se necesitan. También limpia la caché de los navegadores, sin tocar contraseñas, cookies ni historial.",
         ["Reparación de Windows"] = "Herramientas oficiales de Windows para reparar archivos dañados, la imagen del sistema, Windows Update, la impresión y la hora. Cada acción abre una consola de administrador donde ves el resultado.",
         ["Windows Update"] = "Muestra las actualizaciones pendientes y el historial reciente, e indica si Windows necesita reiniciar. Aquí también puedes reparar Windows Update si se queda atascado.",
         ["Impresoras"] = "Muestra las impresoras instaladas y sus trabajos en cola. Sirve cuando algo se queda «imprimiendo» para siempre: puedes vaciar la cola, enviar una página de prueba o cambiar la predeterminada.",
@@ -39,6 +39,7 @@ public static class Help
         ["Equipo ASUS"] = "Solo aparece en equipos ASUS. Muestra datos de la placa y la BIOS, los programas de ASUS instalados y sus servicios, y enlaces oficiales de soporte.",
         ["Acerca de la app"] = "Versión de la aplicación, comprobación de actualizaciones y apariencia. La app busca versiones nuevas en las Releases de GitHub del proyecto.",
         ["Registro de actividad"] = "Anota lo que hace la herramienta: sirve para adjuntarlo a un ticket de soporte o para saber qué se hizo y cuándo.",
+        ["Archivos grandes y duplicados"] = "Busca los archivos que más ocupan o las copias idénticas en una carpeta. Solo lee: lo que marques va a la papelera de Windows, no se borra para siempre, y en cada grupo de duplicados siempre queda una copia.",
         ["Privacidad y ajustes"] = "Crea puntos de restauración y activa ajustes de privacidad y del Explorador. Cada interruptor se puede apagar para volver a como estaba. Antes del primer cambio de la sesión se crea un punto de restauración.",
     };
 
@@ -97,6 +98,11 @@ public static class Help
         ["Probar conexión"] = "Hace ping al router y a internet y comprueba que el DNS resuelve nombres. Te dice en qué punto falla.",
         ["Ver redes guardadas"] = "Lista las redes Wi-Fi que este equipo recuerda. La clave solo se muestra cuando la pides.",
         ["Código QR"] = "Genera un código QR de la red para que otro dispositivo se conecte escaneándolo con la cámara.",
+        ["Archivos grandes"] = "Lista los archivos más pesados de la carpeta elegida, de mayor a menor, para que decidas cuáles sobran.",
+        ["Buscar duplicados"] = "Busca archivos idénticos: compara tamaño, el principio y por último todo el contenido. Puede tardar en carpetas grandes.",
+        ["Mover a la papelera"] = "Manda a la papelera de Windows lo marcado. Puedes recuperarlo mientras no la vacíes.",
+        ["Cancelar búsqueda"] = "Detiene la búsqueda en curso.",
+        ["Mostrar"] = "Abre la carpeta con ese archivo marcado.",
         ["Mostrar clave"] = "Muestra la contraseña de esa red Wi-Fi. No se guarda en el registro de la app.",
         ["Vaciar cola"] = "Quita los trabajos pendientes de esta impresora.",
         ["Reiniciar cola"] = "Reinicia el servicio de impresión y cancela los trabajos pendientes de todas las impresoras.",
