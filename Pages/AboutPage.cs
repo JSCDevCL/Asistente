@@ -75,10 +75,14 @@ public sealed partial class AboutPage : ModulePage
     private void ShowRelease(AppRelease release)
     {
         var notes = release.Notes.Trim();
-        if (notes.Length > 700)
-        {
-            notes = notes[..700] + "…";
-        }
+        UIElement notesView = notes.Length > 0
+            ? new ScrollViewer
+            {
+                MaxHeight = 380,
+                Padding = new Thickness(0, 0, 14, 0),
+                Content = Markdown.Render(notes),
+            }
+            : Kit.Text("Sin notas de la versión.");
 
         var bar = new ProgressBar { Minimum = 0, Maximum = 100, Visibility = Visibility.Collapsed };
         var install = Kit.Button("Actualizar", async () =>
@@ -97,7 +101,7 @@ public sealed partial class AboutPage : ModulePage
         _result.Children.Add(Kit.Card(Kit.Stack(8,
             Kit.Text($"Hay una versión nueva: {release.Tag}", 16, bold: true),
             Kit.Muted($"{release.AssetName}  ·  {release.Size / 1048576.0:N0} MB" + (release.Sha256 is null ? "" : "  ·  con firma SHA-256")),
-            Kit.Text(notes.Length > 0 ? notes : "Sin notas de la versión."),
+            notesView,
             bar,
             Kit.Row(install))));
     }

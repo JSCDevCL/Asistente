@@ -153,12 +153,12 @@ public static class Kit
     public static Button Button(string text, Action click, bool accent = false)
         => Button(text, () => { click(); return Task.CompletedTask; }, accent);
 
-    public static async Task<bool> ConfirmAsync(FrameworkElement owner, string title, string text, string accept)
+    public static async Task<bool> ConfirmAsync(FrameworkElement owner, string title, string text, string accept, string cancel = "Cancelar", bool acceptIsDefault = false)
     {
         var dialog = Dialog(owner, title, text);
         dialog.PrimaryButtonText = accept;
-        dialog.CloseButtonText = "Cancelar";
-        dialog.DefaultButton = ContentDialogButton.Close;
+        dialog.CloseButtonText = cancel;
+        dialog.DefaultButton = acceptIsDefault ? ContentDialogButton.Primary : ContentDialogButton.Close;
         return await dialog.ShowAsync() == ContentDialogResult.Primary;
     }
 

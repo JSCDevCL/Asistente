@@ -102,15 +102,43 @@ public sealed partial class MainWindow : Window
     {
         try
         {
-            if (await Services.SelfUpdater.CheckAsync(Services.Settings.Repository) is not null)
+            if (await Services.SelfUpdater.CheckAsync(Services.Settings.Repository) is { } release)
             {
                 _aboutItem.InfoBadge = new InfoBadge();
                 _aboutItem.Content = "Acerca de la app (nueva versión)";
+                await AnnounceAsync(release);
             }
         }
         catch (Exception ex)
         {
             Services.ActivityLog.Write("No se pudo buscar actualización de la app: " + ex.Message);
+        }
+    }
+
+    /// <summary>Aviso emergente, una sola vez por versión: «Más tarde» no vuelve a molestar con esa versión.</summary>
+    private async Task AnnounceAsync(Services.AppRelease release)
+    {
+        var marker = Path.Combine(Services.ActivityLog.Folder, "aviso-version.txt");
+        try
+        {
+            if (File.Exists(marker) && File.ReadAllText(marker).Trim() == release.Tag)
+            {
+                return;
+            }
+
+            Directory.CreateDirectory(Services.ActivityLog.Folder);
+            File.WriteAllText(marker, release.Tag);
+        }
+        catch (IOException)
+        {
+            // Si no se puede recordar, el aviso puede repetirse: es lo menos malo.
+        }
+
+        if (await Ui.Kit.ConfirmAsync(Nav, "Hay una versión nueva",
+                $"Está disponible {release.Tag} de JSCDev Asistente (tienes la {Services.SelfUpdater.CurrentText}). Puedes ver sus novedades e instalarla desde «Acerca de la app».",
+                "Ver novedades", "Más tarde", acceptIsDefault: true))
+        {
+            Nav.SelectedItem = _aboutItem;
         }
     }
 
