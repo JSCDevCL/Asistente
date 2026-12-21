@@ -1,0 +1,46 @@
+# Compilación y publicación
+bin/
+obj/
+publicar/
+[Pp]ublish/
+*.zip
+*.msix
+*.msixbundle
+*.appx
+
+# Visual Studio y editores
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.rsuser
+*.log
+*.tmp
+
+# Resultados de pruebas y análisis
+TestResults/
+*.trx
+*.coverage
+
+# Certificados y claves de firma: nunca se suben
+*.pfx
+*.snk
+*.p12
+*.cer
+*.key
+
+# Archivos locales de la app y de las herramientas de trabajo
+ajustes.json
+equipos.json
+perfiles.json
+kit-jscdev*.json
+.claude/
+graphify-out/
+
+# Sistema operativo
+Thumbs.db
+desktop.ini
+.DS_Store

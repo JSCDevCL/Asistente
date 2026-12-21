@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="AsistenteWindows.Pages.UpdatesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:services="using:AsistenteWindows.Services">
+
+    <Grid x:Name="Root" Padding="24" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="280" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Actualizaciones" Style="{StaticResource TitleTextBlockStyle}" />
+                <TextBlock x:Name="SummaryText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+            <AutoSuggestBox x:Name="SearchBox" Grid.Column="1" VerticalAlignment="Center"
+                            PlaceholderText="Buscar programa" QueryIcon="Find"
+                            TextChanged="SearchBox_TextChanged" />
+            <Button x:Name="RefreshButton" Grid.Column="2" VerticalAlignment="Center"
+                    Content="Volver a buscar" Click="RefreshButton_Click" />
+        </Grid>
+
+        <StackPanel Grid.Row="1" Spacing="8">
+            <InfoBar x:Name="NoticeBar" IsClosable="True" IsOpen="False" />
+            <InfoBar x:Name="ErrorBar" Severity="Error" IsClosable="False"
+                     Title="No se pudo consultar winget" />
+            <InfoBar x:Name="AdminBar" Severity="Informational" IsClosable="False" IsOpen="False"
+                     Title="Actualiza sin interrupciones"
+                     Message="Cada programa pide permiso de administrador por separado. Reinicia la app como administrador una sola vez y se actualizarán todos sin más avisos.">
+                <InfoBar.ActionButton>
+                    <Button x:Name="AdminButton" Content="Reiniciar como administrador" Click="AdminButton_Click" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+        </StackPanel>
+
+        <ProgressBar x:Name="Progress" Grid.Row="2" IsIndeterminate="True" />
+
+        <Grid Grid.Row="3" Padding="16,0" ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="32" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="130" />
+                <ColumnDefinition Width="130" />
+                <ColumnDefinition Width="70" />
+                <ColumnDefinition Width="220" />
+            </Grid.ColumnDefinitions>
+            <CheckBox x:Name="SelectAllBox" MinWidth="0" Click="SelectAllBox_Click"
+                      AutomationProperties.Name="Seleccionar todas"
+                      ToolTipService.ToolTip="Seleccionar todas" />
+            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="Programa" Style="{StaticResource CaptionTextBlockStyle}" />
+            <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="Instalada" Style="{StaticResource CaptionTextBlockStyle}" />
+            <TextBlock Grid.Column="3" VerticalAlignment="Center" Text="Disponible" Style="{StaticResource CaptionTextBlockStyle}" />
+            <TextBlock Grid.Column="4" VerticalAlignment="Center" Text="Origen" Style="{StaticResource CaptionTextBlockStyle}" />
+            <TextBlock Grid.Column="5" VerticalAlignment="Center" Text="Estado" Style="{StaticResource CaptionTextBlockStyle}" />
+        </Grid>
+
+        <ListView x:Name="UpdatesList" Grid.Row="4" SelectionMode="None"
+                  IsItemClickEnabled="True" ItemClick="UpdatesList_ItemClick">
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="services:AppUpdate">
+                    <Grid Padding="0,8" ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="32" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="130" />
+                            <ColumnDefinition Width="130" />
+                            <ColumnDefinition Width="70" />
+                            <ColumnDefinition Width="220" />
+                        </Grid.ColumnDefinitions>
+                        <CheckBox MinWidth="0" AutomationProperties.Name="{x:Bind Name}"
+                                  IsChecked="{x:Bind IsSelected, Mode=TwoWay}"
+                                  IsEnabled="{x:Bind CanSelect, Mode=OneWay}" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
+                            <Grid Width="32" Height="32">
+                                <PersonPicture Width="32" Height="32" DisplayName="{x:Bind Name}"
+                                               Visibility="{x:Bind InitialsVisibility, Mode=OneWay}" />
+                                <Image Source="{x:Bind Icon, Mode=OneWay}" />
+                            </Grid>
+                            <StackPanel>
+                                <TextBlock Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{x:Bind Id}" Style="{StaticResource CaptionTextBlockStyle}"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                        </StackPanel>
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{x:Bind InstalledVersion}"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="3" VerticalAlignment="Center" Text="{x:Bind AvailableVersion}"
+                                   TextTrimming="CharacterEllipsis" FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="4" VerticalAlignment="Center" Text="{x:Bind Source}" />
+                        <StackPanel Grid.Column="5" VerticalAlignment="Center" Spacing="4">
+                            <TextBlock Text="{x:Bind Status, Mode=OneWay}" TextWrapping="Wrap"
+                                       Style="{StaticResource CaptionTextBlockStyle}" />
+                            <ProgressBar Visibility="{x:Bind IsBusy, Mode=OneWay}" Maximum="1"
+                                         Value="{x:Bind DownloadFraction, Mode=OneWay}"
+                                         IsIndeterminate="{x:Bind IsIndeterminate, Mode=OneWay}" />
+                        </StackPanel>
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+
+        <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12">
+            <TextBlock x:Name="SelectionText" VerticalAlignment="Center" />
+            <Button x:Name="StopButton" Content="Detener después del actual" Visibility="Collapsed"
+                    Click="StopButton_Click" />
+            <Button x:Name="UpdateButton" Content="Actualizar seleccionados" IsEnabled="False"
+                    Style="{StaticResource AccentButtonStyle}" Click="UpdateButton_Click" />
+        </StackPanel>
+    </Grid>
+</UserControl>

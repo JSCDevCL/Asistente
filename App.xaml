@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Application
+    x:Class="AsistenteWindows.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    RequestedTheme="Dark">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Paleta JSCDev -->
+            <Color x:Key="SystemAccentColor">#18B6CE</Color>
+            <Color x:Key="SystemAccentColorLight1">#18B6CE</Color>
+            <Color x:Key="SystemAccentColorLight2">#18B6CE</Color>
+            <Color x:Key="SystemAccentColorLight3">#7ED9E6</Color>
+            <Color x:Key="SystemAccentColorDark1">#0A7282</Color>
+            <Color x:Key="SystemAccentColorDark2">#0A7282</Color>
+            <Color x:Key="SystemAccentColorDark3">#064A55</Color>
+
+            <SolidColorBrush x:Key="BrandBrush" Color="#18B6CE" />
+            <SolidColorBrush x:Key="NightBrush" Color="#252525" />
+            <SolidColorBrush x:Key="NightDeepBrush" Color="#1C1C1C" />
+            <SolidColorBrush x:Key="CardBrush" Color="#2F2F2F" />
+            <SolidColorBrush x:Key="LineBrush" Color="#3D3D3D" />
+            <SolidColorBrush x:Key="MutedBrush" Color="#A9B0B5" />
+            <SolidColorBrush x:Key="OkBrush" Color="#2FA66F" />
+            <SolidColorBrush x:Key="WarnBrush" Color="#E39B32" />
+
+            <!-- El menú lateral usa el fondo más oscuro de la marca. -->
+            <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="#1C1C1C" />
+            <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="#1C1C1C" />
+            <SolidColorBrush x:Key="NavigationViewContentBackground" Color="#252525" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
