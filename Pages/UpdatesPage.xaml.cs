@@ -17,6 +17,11 @@ public sealed partial class UpdatesPage : UserControl
     {
         InitializeComponent();
         AdminBar.IsOpen = !Shell.IsElevated;
+        Kit.Tip(TitleHelp, Help.Module("Actualizaciones")!);
+        Kit.Tip(RefreshButton, "Vuelve a consultar winget para buscar versiones nuevas.");
+        Kit.Tip(UpdateButton, "Descarga e instala las versiones nuevas de los programas marcados, de uno en uno. Se pide confirmación antes.");
+        Kit.Tip(StopButton, "Termina el programa que se está actualizando y no empieza los siguientes.");
+        Kit.Tip(AdminButton, "Abre otra copia de la app como administrador (Windows pide permiso una vez) para que las actualizaciones no pidan permiso programa por programa.");
         _ = LoadAsync();
     }
 
@@ -63,7 +68,8 @@ public sealed partial class UpdatesPage : UserControl
         try
         {
             // La consulta tarda unos segundos: se hace fuera del hilo de la interfaz.
-            _updates = await Task.Run(WingetService.GetUpdatesAsync);
+            var found = await Task.Run(WingetService.GetUpdatesAsync);
+            _updates = found.Where(u => !IgnoredUpdates.IsHidden(u)).ToList();
             foreach (var update in _updates)
             {
                 update.PropertyChanged += (_, e) =>
@@ -91,6 +97,7 @@ public sealed partial class UpdatesPage : UserControl
         finally
         {
             ApplyFilter();
+            ShowIgnoredCount();
             Progress.Visibility = Visibility.Collapsed;
             RefreshButton.IsEnabled = true;
         }
@@ -103,6 +110,77 @@ public sealed partial class UpdatesPage : UserControl
                 update.Icon = await AppIconFinder.LoadAsync(update.IconPath);
             }
         }
+    }
+
+    private void ShowIgnoredCount()
+    {
+        var count = IgnoredUpdates.All.Count;
+        IgnoredButton.Content = count == 1 ? "1 actualización ignorada" : $"{count} actualizaciones ignoradas";
+        IgnoredButton.Visibility = count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void More_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: AppUpdate update } button || _isUpdating)
+        {
+            return;
+        }
+
+        var menu = new MenuFlyout();
+        var once = new MenuFlyoutItem { Text = $"Omitir la versión {update.AvailableVersion}" };
+        once.Click += async (_, _) => await IgnoreAsync(update, forever: false);
+        var always = new MenuFlyoutItem { Text = "No actualizar nunca este programa" };
+        always.Click += async (_, _) => await IgnoreAsync(update, forever: true);
+        menu.Items.Add(once);
+        menu.Items.Add(always);
+        menu.ShowAt(button);
+    }
+
+    private async Task IgnoreAsync(AppUpdate update, bool forever)
+    {
+        try
+        {
+            var pinned = await IgnoredUpdates.AddAsync(update, forever);
+            update.IsSelected = false;
+            _updates = _updates.Where(u => u != update).ToList();
+            ApplyFilter();
+            ShowIgnoredCount();
+            SummaryText.Text = _updates.Count switch
+            {
+                0 => "Todo está al día",
+                1 => "1 actualización disponible",
+                var n => $"{n} actualizaciones disponibles",
+            };
+            Notify(pinned ? $"{update.Name}: ya no se mostrará."
+                    : $"{update.Name} se oculta aquí, pero winget no pudo fijarlo: la tarea programada aún podría actualizarlo.",
+                pinned ? InfoBarSeverity.Success : InfoBarSeverity.Warning);
+        }
+        catch (IOException ex)
+        {
+            Notify("No se pudo guardar: " + ex.Message, InfoBarSeverity.Error);
+        }
+    }
+
+    private void Ignored_Click(object sender, RoutedEventArgs e)
+    {
+        var menu = new MenuFlyout();
+        foreach (var item in IgnoredUpdates.All.ToList())
+        {
+            var entry = new MenuFlyoutItem { Text = $"Volver a mostrar: {item.Name}" + (item.Version is null ? "" : $" {item.Version}") };
+            entry.Click += async (_, _) =>
+            {
+                if (_isUpdating)
+                {
+                    return;
+                }
+
+                await IgnoredUpdates.RemoveAsync(item);
+                await LoadAsync();
+            };
+            menu.Items.Add(entry);
+        }
+
+        menu.ShowAt(IgnoredButton);
     }
 
     private void ApplyFilter()

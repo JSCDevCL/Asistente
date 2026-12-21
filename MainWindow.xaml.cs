@@ -28,6 +28,7 @@ public sealed partial class MainWindow : Window
         [
             new("Actualizaciones", "Ver y actualizar programas", "\uE895", () => new UpdatesPage(), "Programas"),
             new("Instalar y desinstalar", "Buscar y quitar programas", "\uE71D", () => new AppsPage(), "Programas"),
+            new("Apps preinstaladas", "Quitar lo que trae Windows", "\uECAA", () => new PreinstalledPage(), "Programas"),
             new("Kit para PC nuevo", "Perfiles de instalación", "\uE7B8", () => new KitPage(), "Programas"),
             new("Programas de inicio", "Qué arranca con Windows", "\uE7E8", () => new StartupPage(), "Programas"),
 
@@ -37,6 +38,7 @@ public sealed partial class MainWindow : Window
             new("Fallos y pantallazos azules", "Apagados inesperados y BSOD", "\uE783", () => new CrashPage(), "Diagnóstico"),
             new("Controladores", "Drivers con problemas y respaldo", "\uE964", () => new DriversPage(), "Diagnóstico"),
 
+            new("Privacidad y ajustes", "Punto de restauración y ajustes", "\uE713", () => new TweaksPage(), "Mantenimiento"),
             new("Limpieza de disco", "Temporales, papelera y cachés", "\uE74D", () => new CleanupPage(), "Mantenimiento"),
             new("Reparación de Windows", "SFC, DISM, impresión y más", "\uE90F", () => new RepairPage(), "Mantenimiento"),
             new("Windows Update", "Pendientes, historial y reparación", "\uE777", () => new WinUpdatePage(), "Mantenimiento"),
@@ -149,12 +151,43 @@ public sealed partial class MainWindow : Window
         ToolTipService.SetToolTip(PaneButton, open ? "Contraer el menú" : "Expandir el menú");
     }
 
-    private static NavigationViewItem Item(string title, string glyph) => new()
+    private static NavigationViewItem Item(string title, string glyph)
     {
-        Content = title,
-        Tag = title,
-        Icon = new FontIcon { Glyph = glyph },
-    };
+        var item = new NavigationViewItem
+        {
+            Content = Services.WhatsNew.IsNew(title) ? NewLabel(title) : title,
+            Tag = title,
+            Icon = new FontIcon { Glyph = glyph },
+        };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(item, title);
+        return item;
+    }
+
+    /// <summary>El nombre con una etiqueta «Nuevo» al lado.</summary>
+    private static StackPanel NewLabel(string title)
+    {
+        var pill = new Border
+        {
+            Background = Ui.Kit.Brush("BrandBrush"),
+            CornerRadius = new CornerRadius(8),
+            Padding = new Thickness(7, 1, 7, 2),
+            VerticalAlignment = VerticalAlignment.Center,
+            Child = new TextBlock
+            {
+                Text = "Nuevo",
+                FontSize = 11,
+                FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+                Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Black),
+            },
+        };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(pill, "Nuevo");
+        return new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 8,
+            Children = { new TextBlock { Text = title }, pill },
+        };
+    }
 
     private void Open(Module module)
         => Nav.SelectedItem = Nav.MenuItems.OfType<NavigationViewItem>().First(i => (string)i.Tag == module.Title);
@@ -164,6 +197,13 @@ public sealed partial class MainWindow : Window
         if (args.SelectedItem is not NavigationViewItem { Tag: string title })
         {
             return;
+        }
+
+        // Al abrir una herramienta nueva por primera vez, se le quita la etiqueta.
+        if (Services.WhatsNew.IsNew(title))
+        {
+            Services.WhatsNew.MarkSeen(title);
+            ((NavigationViewItem)args.SelectedItem).Content = title;
         }
 
         if (!_pages.TryGetValue(title, out var page))

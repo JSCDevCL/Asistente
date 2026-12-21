@@ -16,8 +16,9 @@ Las funciones están agrupadas en el menú de la izquierda. Cada una explica en 
 
 | Módulo | Para qué sirve |
 |---|---|
-| **Actualizaciones** | Muestra qué programas tienen versión nueva (usa `winget`), con su icono. Puedes actualizar uno, varios o todos. |
+| **Actualizaciones** | Muestra qué programas tienen versión nueva (usa `winget`), con su icono. Puedes actualizar uno, varios o todos, y también omitir una versión o no actualizar nunca un programa. |
 | **Instalar y desinstalar** | Busca programas en el catálogo de winget y los instala o los quita con casillas. |
+| **Apps preinstaladas** 🆕 *Nuevo en v1.0.1* | Quita para tu usuario las aplicaciones que trae Windows (noticias, juegos, Clipchamp…), separando las que conviene revisar antes. Se reinstalan desde Microsoft Store. |
 | **Kit para PC nuevo** | Perfiles de instalación listos (Gamer, Desarrollo, Oficina, Multimedia, o el tuyo). Eliges un perfil y se instala todo de una vez. Se pueden exportar para llevarlos a otro PC. |
 | **Programas de inicio** | Qué arranca con Windows, con su icono; permite activar o desactivar cada programa. |
 
@@ -34,6 +35,13 @@ Las funciones están agrupadas en el menú de la izquierda. Cada una explica en 
 <summary><b>Instalar y desinstalar</b></summary>
 
 ![Instalar y desinstalar](docs/img/instalar.png)
+
+</details>
+
+<details>
+<summary><b>Apps preinstaladas</b> 🆕</summary>
+
+![Apps preinstaladas](docs/img/preinstaladas.png)
 
 </details>
 
@@ -104,6 +112,7 @@ Las funciones están agrupadas en el menú de la izquierda. Cada una explica en 
 
 | Módulo | Para qué sirve |
 |---|---|
+| **Privacidad y ajustes** 🆕 *Nuevo en v1.0.1* | Crea puntos de restauración y activa o deshace ajustes de privacidad y del Explorador (publicidad, diagnóstico, extensiones de archivo, menú contextual clásico). |
 | **Limpieza de disco** | Primero calcula cuánto se puede liberar; no borra nada sin tu confirmación. |
 | **Reparación de Windows** | SFC, DISM y reparación de impresión, entre otras. |
 | **Windows Update** | Actualizaciones pendientes, historial y reparación del servicio. |
@@ -113,6 +122,13 @@ Las funciones están agrupadas en el menú de la izquierda. Cada una explica en 
 | **Tareas programadas** | Programa mantenimiento automático y consulta **todas** las tareas del equipo: puedes ejecutarlas, deshabilitarlas o eliminarlas. |
 
 <sub>Pulsa en el nombre para ver la captura.</sub>
+
+<details>
+<summary><b>Privacidad y ajustes</b> 🆕</summary>
+
+![Privacidad y ajustes](docs/img/ajustes.png)
+
+</details>
 
 <details>
 <summary><b>Limpieza de disco</b></summary>
@@ -237,6 +253,14 @@ Las funciones están agrupadas en el menú de la izquierda. Cada una explica en 
 
 **Requisitos:** Windows 10 (versión 2004 o posterior) o Windows 11, de 64 bits. No hace falta instalar .NET ni nada adicional.
 
+### Novedades de cada versión
+
+Las herramientas nuevas llevan una etiqueta **Nuevo** en el menú lateral. Desaparece cuando abres la herramienta por primera vez, y así con cada versión.
+
+### Ayuda en pantalla
+
+Junto al título de cada pantalla y de muchas acciones hay un símbolo **ⓘ**: deja el ratón encima un momento y se explica para qué sirve. Los botones también muestran una leyenda al pasar el ratón.
+
 ### Avisos y confirmaciones
 
 - Tras cada acción aparece un **aviso breve** arriba (verde si salió bien, naranja o rojo si hubo problema) que se cierra solo.
@@ -246,6 +270,10 @@ Las funciones están agrupadas en el menú de la izquierda. Cada una explica en 
 ### Tema claro u oscuro
 
 Por defecto la app **sigue el modo de Windows**: si cambias Windows a claro u oscuro, la app lo copia, incluso con ella abierta. En **Acerca de la app** también puedes fijar el tema en Oscuro o Claro.
+
+### Ignorar actualizaciones
+
+En **Actualizaciones**, el botón **⋯** de cada programa permite **omitir esa versión** o **no actualizarlo nunca** (también lo fija en winget). Para arrepentirte, pulsa el enlace «actualización ignorada» que aparece arriba y elige «Volver a mostrar».
 
 ### Actualizar la propia aplicación
 

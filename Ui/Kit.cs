@@ -61,12 +61,47 @@ public static class Kit
         var grid = new Grid { ColumnSpacing = 16 };
         grid.ColumnDefinitions.Add(new ColumnDefinition());
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        grid.Children.Add(Stack(2, Text(title, 15, bold: true), Muted(description)));
+        UIElement heading = Text(title, 15, bold: true);
+        if (Help.Card(title) is { } help)
+        {
+            heading = Row(heading, Info(help));
+        }
+
+        grid.Children.Add(Stack(2, heading, Muted(description)));
         var buttons = Row(actions);
         buttons.VerticalAlignment = VerticalAlignment.Center;
         Grid.SetColumn(buttons, 1);
         grid.Children.Add(buttons);
         return Card(grid);
+    }
+
+    /// <summary>Pone una leyenda que aparece al dejar el ratón encima un momento.</summary>
+    public static T Tip<T>(T element, string text) where T : DependencyObject
+    {
+        ToolTipService.SetToolTip(element, new ToolTip
+        {
+            Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, MaxWidth = 340 },
+        });
+        return element;
+    }
+
+    /// <summary>Símbolo «i» que explica algo al pasar el ratón.</summary>
+    public static FontIcon Info(string help) => Tip(new FontIcon
+    {
+        Glyph = "\uE946",
+        FontSize = 15,
+        Foreground = Brush("MutedBrush"),
+        VerticalAlignment = VerticalAlignment.Center,
+    }, help);
+
+    /// <summary>Tarjeta con un símbolo «i» junto al título.</summary>
+    public static Border ActionCard(string title, string description, string help, params UIElement[] actions)
+    {
+        var card = ActionCard(title, description, actions);
+        var texts = (StackPanel)((Grid)card.Child).Children[0];
+        texts.Children.RemoveAt(0);
+        texts.Children.Insert(0, Row(Text(title, 15, bold: true), Info(help)));
+        return card;
     }
 
     /// <summary>La misma tarjeta, con un icono a la izquierda.</summary>
@@ -86,6 +121,11 @@ public static class Kit
     public static Button Button(string text, Func<Task> click, bool accent = false)
     {
         var button = new Button { Content = text };
+        if (Help.Button(text) is { } help)
+        {
+            Tip(button, help);
+        }
+
         if (accent)
         {
             button.Style = (Style)Application.Current.Resources["AccentButtonStyle"];
@@ -153,7 +193,13 @@ public partial class ModulePage : UserControl
         var header = new Grid { ColumnSpacing = 16 };
         header.ColumnDefinitions.Add(new ColumnDefinition());
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        header.Children.Add(Kit.Stack(2, Kit.Text(title, 28, bold: true), Kit.Muted(subtitle)));
+        UIElement heading = Kit.Text(title, 28, bold: true);
+        if (Help.Module(title) is { } help)
+        {
+            heading = Kit.Row(heading, Kit.Info(help));
+        }
+
+        header.Children.Add(Kit.Stack(2, heading, Kit.Muted(subtitle)));
         Actions.VerticalAlignment = VerticalAlignment.Center;
         Grid.SetColumn(Actions, 1);
         header.Children.Add(Actions);
