@@ -10,7 +10,7 @@ Está pensada para el uso diario y para quien da soporte a otras personas: todo 
 
 ## ¿Qué puedo hacer con ella?
 
-La pantalla de inicio muestra en vivo el uso de **procesador, memoria, red y disco**. 🆕 *Nuevo en v1.2.0*
+La pantalla de inicio muestra en vivo el uso de **procesador, memoria, red y disco**.
 
 Las funciones están agrupadas en el menú de la izquierda. Cada una explica en una línea qué hace y qué toca.
 
@@ -21,7 +21,7 @@ Las funciones están agrupadas en el menú de la izquierda. Cada una explica en 
 | **Actualizaciones** | Muestra qué programas tienen versión nueva (usa `winget`), con su icono. Puedes actualizar uno, varios o todos, y también omitir una versión o no actualizar nunca un programa. |
 | **Instalar y desinstalar** | Busca programas en el catálogo de winget y los instala o los quita con casillas. Al desinstalar, avisa de las carpetas que el programa dejó atrás y te deja moverlas a la papelera. |
 | **Apps preinstaladas** | Quita para tu usuario las aplicaciones que trae Windows (noticias, juegos, Clipchamp…), separando las que conviene revisar antes. Se reinstalan desde Microsoft Store. |
-| **Kit para PC nuevo** | Perfiles de instalación listos (Gamer, Desarrollo, Oficina, Multimedia, o el tuyo). Eliges un perfil y se instala todo de una vez. Se pueden exportar para llevarlos a otro PC. Incluye un acceso a la descarga oficial de RustDesk, para control remoto. 🆕 *Nuevo en v1.2.0* |
+| **Kit para PC nuevo** | Perfiles de instalación listos (Gamer, Desarrollo, Oficina, Multimedia, o el tuyo). Eliges un perfil y se instala todo de una vez. Se pueden exportar para llevarlos a otro PC. Incluye un acceso a la descarga oficial de RustDesk, para control remoto. |
 | **Programas de inicio** | Qué arranca con Windows, con su icono; permite activar o desactivar cada programa. |
 
 <sub>Pulsa en el nombre para ver la captura.</sub>
@@ -62,13 +62,55 @@ Las funciones están agrupadas en el menú de la izquierda. Cada una explica en 
 </details>
 
 
+### Despliegue
+
+Para preparar varios equipos escribiendo lo menos posible.
+
+| Módulo | Para qué sirve |
+|---|---|
+| **Unir a un dominio** | Une equipos a un dominio de Active Directory uno tras otro: guarda dominio, unidad organizativa, DNS y kit, y pone el nombre que escribas, uno correlativo o el de una lista por número de serie. La contraseña se pide cada vez y no se guarda. Lleva un inventario en CSV. 🆕 *Nuevo en v1.3.0* |
+| **Iconos para usuarios** | Copia al escritorio los accesos directos preparados en la carpeta «iconos» o en una carpeta compartida, para todos los usuarios o para uno. 🆕 *Nuevo en v1.3.0* |
+| **Configurar Java** | Para Java 8: desactiva las actualizaciones automáticas y agrega sitios permitidos para todos los usuarios, conservando los que ya había. Se puede deshacer. 🆕 *Nuevo en v1.3.0* |
+| **Edge en modo IE** | Abre en modo Internet Explorer los sitios que indiques, para todos los usuarios, conservando los que ya había. Se puede deshacer. 🆕 *Nuevo en v1.3.0* |
+
+<sub>Pulsa en el nombre para ver la captura.</sub>
+
+<details>
+<summary><b>Unir a un dominio</b></summary>
+
+![Unir a un dominio](docs/img/dominio.png)
+
+</details>
+
+<details>
+<summary><b>Iconos para usuarios</b></summary>
+
+![Iconos para usuarios](docs/img/iconos.png)
+
+</details>
+
+<details>
+<summary><b>Configurar Java</b></summary>
+
+![Configurar Java](docs/img/java.png)
+
+</details>
+
+<details>
+<summary><b>Edge en modo IE</b></summary>
+
+![Edge en modo IE](docs/img/edge-ie.png)
+
+</details>
+
+
 ### Diagnóstico
 
 | Módulo | Para qué sirve |
 |---|---|
 | **Información del equipo** | Los datos que suele pedir soporte (modelo, procesador, memoria, discos, direcciones IP), con botón para copiar o guardar el informe. |
 | **Informe para soporte** | Todo el equipo en un solo texto, con un botón «Copiar para IA» que añade un prompt para consultar a un asistente. |
-| **Salud del equipo** | Estado del disco, espacio, batería, antivirus, reinicios pendientes y los errores del sistema con su detalle. También lee las temperaturas que el equipo entrega (discos, gráfica NVIDIA y placa). 🆕 *Nuevo en v1.2.0* |
+| **Salud del equipo** | Estado del disco, espacio, batería, antivirus, reinicios pendientes y los errores del sistema con su detalle. También lee las temperaturas que el equipo entrega (discos, gráfica NVIDIA y placa). |
 | **Fallos y pantallazos azules** | Apagados inesperados y BSOD de los últimos meses, con el significado de cada código de error. |
 | **Controladores** | Dispositivos con problemas y drivers antiguos; permite respaldar los drivers. |
 
@@ -194,7 +236,7 @@ Las funciones están agrupadas en el menú de la izquierda. Cada una explica en 
 
 | Módulo | Para qué sirve |
 |---|---|
-| **Diagnóstico de red** | Prueba la conexión, limpia el caché DNS, renueva la IP, restablece la red y muestra las redes Wi-Fi guardadas (con código QR para compartirlas). Mide además la velocidad de Internet: latencia, bajada y subida. 🆕 *Nuevo en v1.2.0* |
+| **Diagnóstico de red** | Prueba la conexión, limpia el caché DNS, renueva la IP, restablece la red y muestra las redes Wi-Fi guardadas (con código QR para compartirlas). Mide además la velocidad de Internet: latencia, bajada y subida. |
 | **Hosts y DNS** | Cambia el servidor DNS con un clic y edita el archivo `hosts` con copia de seguridad automática. |
 | **Seguridad** | Revisa Defender, firewall, BitLocker y UAC; permite actualizar firmas o lanzar un análisis. |
 | **Equipos remotos** | Consulta, abre y reinicia otros equipos de tu red. |
@@ -263,6 +305,10 @@ Las funciones están agrupadas en el menú de la izquierda. Cada una explica en 
 
 **Requisitos:** Windows 10 (versión 2004 o posterior) o Windows 11, de 64 bits. No hace falta instalar .NET ni nada adicional.
 
+### Modo portátil 🆕 *Nuevo en v1.3.0*
+
+En **Acerca de la app** pulsa **Activar modo portátil**: se crea la carpeta `datos` junto al programa y ahí quedan ajustes, perfiles, kit e inventario, para llevarlos en un pendrive. El registro y los valores originales de cada equipo se guardan en una subcarpeta propia. Para volver atrás, borra la carpeta `datos`.
+
 ### Novedades de cada versión
 
 Las herramientas nuevas llevan una etiqueta **Nuevo** en el menú lateral. Desaparece cuando abres la herramienta por primera vez, y así con cada versión.
@@ -311,7 +357,9 @@ En **Acerca de la app** pulsa **Comprobar actualizaciones**. Si hay una versión
 
 - La app **no envía datos tuyos a ningún servidor**. Los informes y copias para IA solo se copian a tu portapapeles o se guardan en tu Escritorio, y tú decides qué hacer con ellos.
 - Las conexiones a internet son las de `winget` (para buscar y descargar programas), la comprobación de versiones nuevas en GitHub y, solo si pulsas «Medir velocidad», los servidores de Cloudflare (`speed.cloudflare.com`), que ven tu dirección IP.
-- Sus ajustes se guardan en `%LOCALAPPDATA%\JSCDevAsistente`.
+- Sus ajustes se guardan en `%LOCALAPPDATA%\JSCDevAsistente`, o en la carpeta `datos` junto al programa en modo portátil.
+- Las contraseñas que pide (dominio o carpeta compartida) se usan en el momento y **no se guardan**.
+- El inventario de equipos preparados incluye nombre, número de serie y dirección MAC: trata el pendrive como un documento interno.
 
 ---
 

@@ -54,7 +54,7 @@ public static class Tweaks
             NeedsExplorer: true, RemoveKeyOnRevert: ClassicMenu),
     ];
 
-    private static string BackupPath => Path.Combine(ActivityLog.Folder, "ajustes-originales.json");
+    private static string BackupPath => Path.Combine(ActivityLog.MachineFolder, "ajustes-originales.json");
 
     private static RegistryKey Root(RegValue value) => value.Machine ? Registry.LocalMachine : Registry.CurrentUser;
 
@@ -133,7 +133,7 @@ public static class Tweaks
 
     private static void SaveBackup(Dictionary<string, string?> backup)
     {
-        Directory.CreateDirectory(ActivityLog.Folder);
+        Directory.CreateDirectory(ActivityLog.MachineFolder);
         File.WriteAllText(BackupPath, JsonSerializer.Serialize(backup));
     }
 }

@@ -16,6 +16,10 @@ public static class WhatsNew
         ["Archivos grandes y duplicados"] = "1.1.0",
         ["Salud del equipo"] = "1.2.0",
         ["Diagnóstico de red"] = "1.2.0",
+        ["Unir a un dominio"] = "1.3.0",
+        ["Iconos para usuarios"] = "1.3.0",
+        ["Configurar Java"] = "1.3.0",
+        ["Edge en modo IE"] = "1.3.0",
     };
 
     private static string FilePath => Path.Combine(ActivityLog.Folder, "novedades.json");

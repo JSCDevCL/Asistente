@@ -10,8 +10,8 @@ public sealed partial class LogPage : ModulePage
         Actions.Children.Add(Kit.Button("Actualizar", Load));
         Actions.Children.Add(Kit.Button("Abrir carpeta", () =>
         {
-            Directory.CreateDirectory(ActivityLog.Folder);
-            Shell.Open(ActivityLog.Folder);
+            Directory.CreateDirectory(ActivityLog.MachineFolder);
+            Shell.Open(ActivityLog.MachineFolder);
         }));
         Loaded += (_, _) => Load();
     }
