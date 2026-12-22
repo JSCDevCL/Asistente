@@ -109,6 +109,36 @@ public sealed partial class HealthPage : ModulePage
         return text.ToString();
     }
 
+    // Se leen solo al pedirlo: consultar los sensores tarda unos segundos.
+    private static Border TemperaturesCard()
+    {
+        var results = Kit.Stack(6);
+        var read = Kit.Button("Leer temperaturas", async () =>
+        {
+            results.Children.Clear();
+            results.Children.Add(Kit.Muted("Leyendo sensores…"));
+            var items = await Temperatures.ReadAsync();
+            results.Children.Clear();
+            foreach (var item in items)
+            {
+                // Umbrales orientativos: los discos aguantan menos calor que los chips.
+                var limit = item.Name.StartsWith("Disco") ? 60 : 85;
+                var line = Kit.Text($"{item.Name}: {item.Celsius:N0} °C{(item.Celsius >= limit ? " (alta)" : "")}");
+                if (item.Celsius >= limit)
+                {
+                    line.Foreground = Kit.Brush("WarnBrush");
+                }
+                results.Children.Add(line);
+            }
+
+            results.Children.Add(Kit.Muted(items.Count == 0
+                ? "Windows no entrega ningún sensor en este equipo."
+                : "El sensor del procesador casi nunca se puede leer sin un programa especializado."));
+            results.Children.Add(Kit.Muted("Para ver todos los sensores puedes instalar LibreHardwareMonitor desde «Instalar y desinstalar»."));
+        });
+        return Kit.Card(Kit.Stack(10, Kit.Text("Temperaturas", 15, bold: true), Kit.Row(read), results));
+    }
+
     private async Task LoadAsync()
     {
         Busy("Revisando el equipo…");
@@ -146,6 +176,8 @@ public sealed partial class HealthPage : ModulePage
 
                 Body.Children.Add(Kit.Card(row));
             }
+
+            Body.Children.Add(TemperaturesCard());
 
             _report = BuildReport(data);
             _copyReport.IsEnabled = true;

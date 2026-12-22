@@ -82,6 +82,9 @@ public sealed partial class KitPage : ModulePage
             Kit.Button("Exportar", ExportAsync),
             Kit.Button("Importar", ImportAsync)));
         Body.Children.Add(Kit.Muted("Exportar e Importar usan un archivo kit-jscdev*.json del Escritorio, para llevar el perfil a otro PC."));
+        Body.Children.Add(Kit.ActionCard("RustDesk (control remoto)",
+            "Alternativa libre a AnyDesk. No está en winget: descárgalo desde su página oficial.",
+            Kit.Button("Abrir descarga", () => Shell.Open("https://github.com/rustdesk/rustdesk/releases/latest"))));
         Body.Children.Add(_summary);
         _list.Notify = (message, severity) => Notify(message, severity);
         Body.Children.Add(_list);
