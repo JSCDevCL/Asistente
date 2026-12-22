@@ -11,6 +11,10 @@ public sealed partial class NetworkPage : ModulePage
 {
     private readonly StackPanel _results = new() { Spacing = 6 };
     private readonly StackPanel _wifi = new() { Spacing = 8 };
+    private readonly StackPanel _speed = new() { Spacing = 6 };
+    private readonly Button _startSpeed;
+    private readonly Button _cancelSpeed;
+    private CancellationTokenSource? _speedToken;
 
     private static string Netsh => Path.Combine(Environment.SystemDirectory, "netsh.exe");
 
@@ -18,6 +22,14 @@ public sealed partial class NetworkPage : ModulePage
     {
         Body.Children.Add(Kit.Card(Kit.Stack(10,
             Kit.Row(Kit.Button("Probar conexión", TestAsync, accent: true)), _results)));
+
+        _cancelSpeed = Kit.Button("Cancelar", () => _speedToken?.Cancel());
+        _cancelSpeed.Visibility = Microsoft.UI.Xaml.Visibility.Collapsed;
+        _startSpeed = Kit.Button("Medir velocidad", SpeedAsync, accent: true);
+        Body.Children.Add(Kit.Card(Kit.Stack(10,
+            Kit.Text("Velocidad de Internet", 15, bold: true),
+            Kit.Muted("Mide contra speed.cloudflare.com, que verá tu dirección IP. En conexiones rápidas puede gastar cientos de MB: evítalo con datos móviles."),
+            Kit.Row(_startSpeed, _cancelSpeed), _speed)));
 
         Body.Children.Add(Kit.ActionCard("Limpiar caché DNS", "Cuando una web no abre o apunta a una dirección antigua.",
             Kit.Button("Limpiar", FlushDnsAsync)));
@@ -30,6 +42,45 @@ public sealed partial class NetworkPage : ModulePage
             Kit.Text("Redes Wi-Fi guardadas", 15, bold: true),
             Kit.Muted("La clave solo se muestra al pedirla y no se guarda en el registro."),
             Kit.Row(Kit.Button("Ver redes guardadas", LoadWifiAsync)), _wifi)));
+    }
+
+    private async Task SpeedAsync()
+    {
+        using var source = new CancellationTokenSource();
+        _speedToken = source;
+        _cancelSpeed.Visibility = Microsoft.UI.Xaml.Visibility.Visible;
+        _speed.Children.Clear();
+        var latency = Kit.Text("Latencia: midiendo…");
+        var download = Kit.Text("Bajada: en espera");
+        var upload = Kit.Text("Subida: en espera");
+        foreach (var line in new[] { latency, download, upload })
+        {
+            _speed.Children.Add(line);
+        }
+
+        try
+        {
+            var milliseconds = await SpeedTest.LatencyAsync(source.Token);
+            latency.Text = $"Latencia: {milliseconds:N0} ms";
+            var down = await SpeedTest.DownloadAsync(v => download.Text = $"Bajada: {v:N1} Mbps…", source.Token);
+            download.Text = $"Bajada: {down:N1} Mbps";
+            var up = await SpeedTest.UploadAsync(v => upload.Text = $"Subida: {v:N1} Mbps…", source.Token);
+            upload.Text = $"Subida: {up:N1} Mbps";
+            ActivityLog.Write($"Prueba de velocidad: bajada {down:N1} Mbps, subida {up:N1} Mbps, latencia {milliseconds:N0} ms");
+        }
+        catch (OperationCanceledException) when (source.IsCancellationRequested)
+        {
+            _speed.Children.Add(Kit.Muted("Prueba cancelada."));
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or OperationCanceledException)
+        {
+            _speed.Children.Add(Kit.Text("No se pudo medir: " + ex.Message));
+        }
+        finally
+        {
+            _speedToken = null;
+            _cancelSpeed.Visibility = Microsoft.UI.Xaml.Visibility.Collapsed;
+        }
     }
 
     private void Result(bool ok, string text)

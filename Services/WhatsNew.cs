@@ -14,6 +14,8 @@ public static class WhatsNew
         ["Apps preinstaladas"] = "1.0.1",
         ["Privacidad y ajustes"] = "1.0.1",
         ["Archivos grandes y duplicados"] = "1.1.0",
+        ["Salud del equipo"] = "1.2.0",
+        ["Diagnóstico de red"] = "1.2.0",
     };
 
     private static string FilePath => Path.Combine(ActivityLog.Folder, "novedades.json");

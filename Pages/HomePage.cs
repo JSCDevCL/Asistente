@@ -44,6 +44,7 @@ public sealed partial class HomePage : ModulePage
             grid.Children.Add(tile);
         }
 
+        Body.Children.Add(new LiveMonitor());
         Body.Children.Add(grid);
     }
 }
