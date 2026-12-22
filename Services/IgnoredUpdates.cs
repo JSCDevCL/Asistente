@@ -7,7 +7,7 @@ public sealed record IgnoredUpdate(string Id, string Source, string Name, string
 
 public static class IgnoredUpdates
 {
-    private static string FilePath => Path.Combine(ActivityLog.Folder, "ignoradas.json");
+    private static string FilePath => Path.Combine(ActivityLog.MachineFolder, "ignoradas.json");
 
     public static List<IgnoredUpdate> All { get; } = Load();
 
@@ -68,7 +68,7 @@ public static class IgnoredUpdates
 
     private static void Save()
     {
-        Directory.CreateDirectory(ActivityLog.Folder);
+        Directory.CreateDirectory(ActivityLog.MachineFolder);
         File.WriteAllText(FilePath, JsonSerializer.Serialize(All));
     }
 }

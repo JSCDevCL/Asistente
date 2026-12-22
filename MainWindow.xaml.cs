@@ -32,6 +32,11 @@ public sealed partial class MainWindow : Window
             new("Kit para PC nuevo", "Perfiles de instalación", "\uE7B8", () => new KitPage(), "Programas"),
             new("Programas de inicio", "Qué arranca con Windows", "\uE7E8", () => new StartupPage(), "Programas"),
 
+            new("Unir a un dominio", "Preparar equipos en serie", "\uE968", () => new DomainPage(), "Despliegue"),
+            new("Iconos para usuarios", "Accesos directos al escritorio", "\uE8A7", () => new IconsPage(), "Despliegue"),
+            new("Configurar Java", "Actualizaciones y sitios permitidos", "\uE943", () => new JavaPage(), "Despliegue"),
+            new("Edge en modo IE", "Sitios que necesitan IE", "\uE774", () => new EdgePage(), "Despliegue"),
+
             new("Información del equipo", "Datos para soporte, con informe", "\uE7F8", () => new SystemInfoPage(), "Diagnóstico"),
             new("Informe para soporte", "Todo el equipo en un texto, para IA", "\uE9D9", () => new ReportPage(), "Diagnóstico"),
             new("Salud del equipo", "Discos, batería y errores", "\uE95E", () => new HealthPage(), "Diagnóstico"),
@@ -92,8 +97,36 @@ public sealed partial class MainWindow : Window
         Nav.SelectedItem = Nav.MenuItems.OfType<NavigationViewItem>()
             .First(i => (string)i.Tag == (openUpdates ? "Actualizaciones" : "Inicio"));
 
-        // Avisa en el menú cuando haya una versión nueva.
-        _ = CheckAppUpdateAsync();
+        // Los cuadros de aviso necesitan la ventana ya dibujada, y solo puede haber uno a la vez.
+        RoutedEventHandler? ready = null;
+        ready = async (_, _) =>
+        {
+            Nav.Loaded -= ready;
+            await OfferPendingKitAsync();
+            // Avisa en el menú cuando haya una versión nueva.
+            await CheckAppUpdateAsync();
+        };
+        Nav.Loaded += ready;
+    }
+
+    /// <summary>Tras unir un equipo al dominio y reiniciar, ofrece seguir con su kit de programas.</summary>
+    private async Task OfferPendingKitAsync()
+    {
+        try
+        {
+            if (Services.DomainJoin.TakePending() is { } pending
+                && await Ui.Kit.ConfirmAsync(Nav, "Continuar la preparación",
+                    $"Este equipo se llama {pending.Name}. ¿Instalar ahora el kit «{pending.Kit}»?",
+                    "Ver el kit", "Ahora no", acceptIsDefault: true))
+            {
+                KitPage.Requested = pending.Kit;
+                Nav.SelectedItem = Nav.MenuItems.OfType<NavigationViewItem>().First(i => (string)i.Tag == "Kit para PC nuevo");
+            }
+        }
+        catch (Exception ex)
+        {
+            Services.ActivityLog.Write("No se pudo ofrecer el kit pendiente: " + ex.Message);
+        }
     }
 
     private readonly NavigationViewItem _aboutItem;

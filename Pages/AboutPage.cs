@@ -30,6 +30,12 @@ public sealed partial class AboutPage : ModulePage
         };
         Body.Children.Add(Kit.ActionCard("Apariencia", "«Sistema» sigue el modo claro u oscuro de Windows. El menú lateral conserva siempre los colores de la marca.", theme));
 
+        Body.Children.Add(ActivityLog.IsPortable
+            ? Kit.ActionCard("Modo portátil", "Activado: los datos se guardan en la carpeta «datos», junto al programa.",
+                Kit.Button("Abrir carpeta de datos", () => Shell.Open(ActivityLog.Folder)))
+            : Kit.ActionCard("Modo portátil", "Guarda ajustes, perfiles e inventario junto al programa, para llevarlos en un pendrive.",
+                Kit.Button("Activar modo portátil", EnablePortableAsync)));
+
         Body.Children.Add(Kit.Card(Kit.Stack(10,
             Kit.Text("Actualizar la app", 15, bold: true),
             Kit.Muted("Comprueba si hay una versión nueva de JSCDev Asistente. Si la hay, podrás instalarla con un clic."),
@@ -37,6 +43,17 @@ public sealed partial class AboutPage : ModulePage
             _result)));
 
         ShowAvailable();
+    }
+
+    private async Task EnablePortableAsync()
+    {
+        if (!await Kit.ConfirmAsync(this, "¿Activar el modo portátil?",
+                $"Se creará la carpeta «datos» en {AppContext.BaseDirectory} y se copiarán ahí tus ajustes y perfiles. Para volver atrás, borra esa carpeta.", "Activar"))
+        {
+            return;
+        }
+        ActivityLog.EnablePortable();
+        await Kit.MessageAsync(this, "Modo portátil activado", "Cierra la app y vuelve a abrirla para que empiece a usar la carpeta «datos».");
     }
 
     private void ShowAvailable()

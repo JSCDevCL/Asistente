@@ -41,6 +41,28 @@ public sealed partial class KitPage : ModulePage
         ],
     };
 
+    /// <summary>Nombres de los perfiles, los de fábrica y los que haya guardado el usuario.</summary>
+    public static IReadOnlyList<string> ProfileNames()
+    {
+        var names = new List<string>(Presets.Keys);
+        try
+        {
+            if (File.Exists(ProfilesFile)
+                && JsonSerializer.Deserialize<Dictionary<string, List<string>>>(File.ReadAllText(ProfilesFile)) is { } saved)
+            {
+                names.AddRange(saved.Keys.Except(names));
+            }
+        }
+        catch (Exception ex) when (ex is JsonException or IOException)
+        {
+            // Sin el archivo, quedan los de fábrica.
+        }
+        return names;
+    }
+
+    /// <summary>Perfil con el que se abrirá la pantalla (al continuar la preparación de un equipo).</summary>
+    public static string? Requested { get; set; }
+
     private readonly PackageList _list = new();
     private readonly ComboBox _profiles = new() { Width = 200 };
     private Dictionary<string, List<string>> _all = [];
@@ -114,6 +136,10 @@ public sealed partial class KitPage : ModulePage
             }
         }
 
+        if (Requested is { } requested && _all.ContainsKey(requested))
+        {
+            _profile = requested;
+        }
         _ids = _all[_profile];
     }
 
