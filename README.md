@@ -10,6 +10,8 @@ Está pensada para el uso diario y para quien da soporte a otras personas: todo 
 
 ## ¿Qué puedo hacer con ella?
 
+La pantalla de inicio muestra en vivo el uso de **procesador, memoria, red y disco**. 🆕 *Nuevo en v1.2.0*
+
 Las funciones están agrupadas en el menú de la izquierda. Cada una explica en una línea qué hace y qué toca.
 
 ### Programas
@@ -17,9 +19,9 @@ Las funciones están agrupadas en el menú de la izquierda. Cada una explica en 
 | Módulo | Para qué sirve |
 |---|---|
 | **Actualizaciones** | Muestra qué programas tienen versión nueva (usa `winget`), con su icono. Puedes actualizar uno, varios o todos, y también omitir una versión o no actualizar nunca un programa. |
-| **Instalar y desinstalar** | Busca programas en el catálogo de winget y los instala o los quita con casillas. Al desinstalar, avisa de las carpetas que el programa dejó atrás y te deja moverlas a la papelera. 🆕 *Nuevo en v1.1.0* |
+| **Instalar y desinstalar** | Busca programas en el catálogo de winget y los instala o los quita con casillas. Al desinstalar, avisa de las carpetas que el programa dejó atrás y te deja moverlas a la papelera. |
 | **Apps preinstaladas** | Quita para tu usuario las aplicaciones que trae Windows (noticias, juegos, Clipchamp…), separando las que conviene revisar antes. Se reinstalan desde Microsoft Store. |
-| **Kit para PC nuevo** | Perfiles de instalación listos (Gamer, Desarrollo, Oficina, Multimedia, o el tuyo). Eliges un perfil y se instala todo de una vez. Se pueden exportar para llevarlos a otro PC. |
+| **Kit para PC nuevo** | Perfiles de instalación listos (Gamer, Desarrollo, Oficina, Multimedia, o el tuyo). Eliges un perfil y se instala todo de una vez. Se pueden exportar para llevarlos a otro PC. Incluye un acceso a la descarga oficial de RustDesk, para control remoto. 🆕 *Nuevo en v1.2.0* |
 | **Programas de inicio** | Qué arranca con Windows, con su icono; permite activar o desactivar cada programa. |
 
 <sub>Pulsa en el nombre para ver la captura.</sub>
@@ -66,7 +68,7 @@ Las funciones están agrupadas en el menú de la izquierda. Cada una explica en 
 |---|---|
 | **Información del equipo** | Los datos que suele pedir soporte (modelo, procesador, memoria, discos, direcciones IP), con botón para copiar o guardar el informe. |
 | **Informe para soporte** | Todo el equipo en un solo texto, con un botón «Copiar para IA» que añade un prompt para consultar a un asistente. |
-| **Salud del equipo** | Estado del disco, espacio, batería, antivirus, reinicios pendientes y los errores del sistema con su detalle. |
+| **Salud del equipo** | Estado del disco, espacio, batería, antivirus, reinicios pendientes y los errores del sistema con su detalle. También lee las temperaturas que el equipo entrega (discos, gráfica NVIDIA y placa). 🆕 *Nuevo en v1.2.0* |
 | **Fallos y pantallazos azules** | Apagados inesperados y BSOD de los últimos meses, con el significado de cada código de error. |
 | **Controladores** | Dispositivos con problemas y drivers antiguos; permite respaldar los drivers. |
 
@@ -113,8 +115,8 @@ Las funciones están agrupadas en el menú de la izquierda. Cada una explica en 
 | Módulo | Para qué sirve |
 |---|---|
 | **Privacidad y ajustes** | Crea puntos de restauración y activa o deshace ajustes de privacidad y del Explorador (publicidad, diagnóstico, extensiones de archivo, menú contextual clásico). |
-| **Limpieza de disco** | Primero calcula cuánto se puede liberar; no borra nada sin tu confirmación. Ahora también limpia la caché de Chrome, Edge, Brave, Vivaldi y Firefox, sin tocar contraseñas, sesiones ni historial. 🆕 *Nuevo en v1.1.0* |
-| **Archivos grandes y duplicados** | Encuentra lo que más espacio ocupa y los archivos repetidos en una carpeta o en todo el disco. Lo que borres va a la papelera, y nunca deja eliminar todas las copias de un archivo. 🆕 *Nuevo en v1.1.0* |
+| **Limpieza de disco** | Primero calcula cuánto se puede liberar; no borra nada sin tu confirmación. Ahora también limpia la caché de Chrome, Edge, Brave, Vivaldi y Firefox, sin tocar contraseñas, sesiones ni historial. |
+| **Archivos grandes y duplicados** | Encuentra lo que más espacio ocupa y los archivos repetidos en una carpeta o en todo el disco. Lo que borres va a la papelera, y nunca deja eliminar todas las copias de un archivo. |
 | **Reparación de Windows** | SFC, DISM y reparación de impresión, entre otras. |
 | **Windows Update** | Actualizaciones pendientes, historial y reparación del servicio. |
 | **Impresoras** | Reiniciar la cola, vaciar trabajos atascados, página de prueba y cambiar la predeterminada. |
@@ -192,7 +194,7 @@ Las funciones están agrupadas en el menú de la izquierda. Cada una explica en 
 
 | Módulo | Para qué sirve |
 |---|---|
-| **Diagnóstico de red** | Prueba la conexión, limpia el caché DNS, renueva la IP, restablece la red y muestra las redes Wi-Fi guardadas (con código QR para compartirlas). |
+| **Diagnóstico de red** | Prueba la conexión, limpia el caché DNS, renueva la IP, restablece la red y muestra las redes Wi-Fi guardadas (con código QR para compartirlas). Mide además la velocidad de Internet: latencia, bajada y subida. 🆕 *Nuevo en v1.2.0* |
 | **Hosts y DNS** | Cambia el servidor DNS con un clic y edita el archivo `hosts` con copia de seguridad automática. |
 | **Seguridad** | Revisa Defender, firewall, BitLocker y UAC; permite actualizar firmas o lanzar un análisis. |
 | **Equipos remotos** | Consulta, abre y reinicia otros equipos de tu red. |
@@ -308,7 +310,7 @@ En **Acerca de la app** pulsa **Comprobar actualizaciones**. Si hay una versión
 ## Privacidad
 
 - La app **no envía datos tuyos a ningún servidor**. Los informes y copias para IA solo se copian a tu portapapeles o se guardan en tu Escritorio, y tú decides qué hacer con ellos.
-- Las únicas conexiones a internet son las de `winget` (para buscar y descargar programas) y la comprobación de versiones nuevas en GitHub.
+- Las conexiones a internet son las de `winget` (para buscar y descargar programas), la comprobación de versiones nuevas en GitHub y, solo si pulsas «Medir velocidad», los servidores de Cloudflare (`speed.cloudflare.com`), que ven tu dirección IP.
 - Sus ajustes se guardan en `%LOCALAPPDATA%\JSCDevAsistente`.
 
 ---
