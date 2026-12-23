@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using AsistenteWindows.Services;
 using AsistenteWindows.Ui;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
 namespace AsistenteWindows.Pages;
@@ -17,11 +18,23 @@ public sealed partial class RemotePage : ModulePage
     private readonly TextBox _name = new() { PlaceholderText = "Nombre o IP del equipo", Width = 260 };
     private readonly StackPanel _list = new() { Spacing = 8 };
     private List<string> _computers = [];
+    private readonly TextBox _filter = new() { PlaceholderText = "Filtrar la lista", Width = 260 };
+    private readonly TextBlock _progress = Kit.Muted("");
+    private readonly Button _stop;
+    private bool _cancel;
+    private const int MaxShown = 50;
 
     public RemotePage() : base("Equipos remotos", "Consulta y administra otros PC de tu red.")
     {
         Body.Children.Add(Kit.Muted("Usa tu cuenta de Windows: necesitas ser administrador del otro equipo y que permita la administración remota (WinRM/WMI y el recurso compartido C$). En equipos fuera del dominio puede requerir configuración previa."));
-        Body.Children.Add(Kit.Row(_name, Kit.Button("Añadir", AddAsync)));
+        Actions.Children.Add(Kit.Button("Traer del dominio", ImportAsync));
+        Actions.Children.Add(Kit.Button("Inventario a CSV", InventoryAsync, accent: true));
+        _stop = Kit.Button("Detener", () => { _cancel = true; });
+        _stop.Visibility = Visibility.Collapsed;
+        Actions.Children.Add(_stop);
+        Body.Children.Add(Kit.Row(_name, Kit.Button("Añadir", AddAsync), _filter, Kit.Button("Vaciar lista", ClearAsync)));
+        _filter.TextChanged += (_, _) => Render();
+        Body.Children.Add(_progress);
         Body.Children.Add(_list);
         try
         {
@@ -62,6 +75,97 @@ public sealed partial class RemotePage : ModulePage
         _name.Text = "";
     }
 
+    // Lo que se ve (y lo que entra en el inventario) es lo que coincide con el filtro.
+    private List<string> Filtered()
+        => [.. _computers.Where(c => c.Contains(_filter.Text.Trim(), StringComparison.OrdinalIgnoreCase))];
+
+    private async Task ImportAsync()
+    {
+        _progress.Text = "Buscando equipos en el dominio…";
+        try
+        {
+            var found = await RemoteInventory.DomainComputersAsync();
+            var added = found.Where(n => IsValid(n) && !_computers.Contains(n, StringComparer.OrdinalIgnoreCase)).ToList();
+            _computers.AddRange(added);
+            Save();
+            Render();
+            ActivityLog.Write($"Equipos traídos del dominio: {added.Count} nuevos de {found.Count}");
+            Notify($"El dominio tiene {found.Count} equipos; se añadieron {added.Count}.");
+        }
+        finally
+        {
+            _progress.Text = "";
+        }
+    }
+
+    private async Task ClearAsync()
+    {
+        if (_computers.Count == 0 || !await Kit.ConfirmAsync(this, "¿Vaciar la lista?",
+                $"Se quitarán los {_computers.Count} equipos de esta lista. No cambia nada en ellos ni en el dominio.", "Vaciar"))
+        {
+            return;
+        }
+        _computers.Clear();
+        Save();
+        Render();
+    }
+
+    private async Task InventoryAsync()
+    {
+        var targets = Filtered();
+        if (targets.Count == 0)
+        {
+            Notify("No hay equipos que consultar.", InfoBarSeverity.Warning);
+            return;
+        }
+        if (!await Kit.ConfirmAsync(this, $"¿Inventariar {targets.Count} equipos?",
+                "Se leerán sus datos y programas instalados, sin cambiar nada. Pueden tardar si hay equipos apagados.", "Empezar", acceptIsDefault: true))
+        {
+            return;
+        }
+
+        _cancel = false;
+        _stop.Visibility = Visibility.Visible;
+        var done = 0;
+        using var slots = new SemaphoreSlim(6);
+        try
+        {
+            var results = await Task.WhenAll(targets.Select(async computer =>
+            {
+                await slots.WaitAsync();
+                try
+                {
+                    if (_cancel)
+                    {
+                        return null;
+                    }
+                    var info = await RemoteInventory.ReadAsync(computer);
+                    _progress.Text = $"Consultados {++done} de {targets.Count}…";
+                    return info;
+                }
+                finally
+                {
+                    slots.Release();
+                }
+            }));
+
+            var read = results.OfType<ComputerInfo>().ToList();
+            if (read.Count == 0)
+            {
+                return;
+            }
+            var folder = RemoteInventory.Export(read);
+            var failed = read.Count(c => c.Error.Length > 0);
+            ActivityLog.Write($"Inventario de {read.Count} equipos, {failed} sin respuesta");
+            _progress.Text = $"Inventario guardado: {read.Count - failed} correctos y {failed} con error (el motivo está en equipos.csv).";
+            Shell.Open(folder);
+        }
+        finally
+        {
+            _stop.Visibility = Visibility.Collapsed;
+        }
+    }
+
     private void Render()
     {
         _list.Children.Clear();
@@ -70,7 +174,13 @@ public sealed partial class RemotePage : ModulePage
             _list.Children.Add(Kit.Muted("Añade el primer equipo para empezar."));
         }
 
-        foreach (var computer in _computers)
+        var matches = Filtered();
+        if (matches.Count > MaxShown)
+        {
+            _list.Children.Add(Kit.Muted($"Se muestran {MaxShown} de {matches.Count} equipos. Usa el filtro para encontrar otro."));
+        }
+
+        foreach (var computer in matches.Take(MaxShown))
         {
             var status = Kit.Muted("Sin consultar");
             status.IsTextSelectionEnabled = true;
