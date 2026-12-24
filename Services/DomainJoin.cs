@@ -185,6 +185,46 @@ public static class DomainJoin
         return result;
     }
 
+    /// <summary>
+    /// Cambia el DNS, busca el dominio, une, avanza el correlativo y anota en el inventario.
+    /// «Reached» es falso si no se encontró el dominio (no se cambió nada salvo el DNS).
+    /// </summary>
+    public static async Task<(bool Reached, JoinResult Result)> RunAsync(
+        DeploymentProfile profile, string name, string serial, string password, Action<string> progress)
+    {
+        var dns = DnsServers(profile.Dns);
+        if (dns.Length > 0)
+        {
+            await SetDnsAsync(dns);
+        }
+
+        progress("Buscando el controlador de dominio…");
+        if (!await FindControllerAsync(profile.Domain))
+        {
+            return (false, new JoinResult(false, false,
+                $"No hay respuesta de «{profile.Domain}». No se cambió el nombre ni se unió el equipo."
+                + (dns.Length > 0 ? " El DNS quedó cambiado: puedes volver al automático en «Hosts y DNS»." : "")));
+        }
+
+        progress("Uniendo al dominio…");
+        var result = await JoinAsync(profile, name, password);
+        if (!result.Joined)
+        {
+            AddToInventory(name, serial, profile.Domain, "Error: " + result.Error);
+            return (true, result);
+        }
+
+        // El correlativo solo avanza cuando el equipo quedó unido.
+        if (profile.NameMode == "correlativo" && result.Renamed
+            && name.Equals(Correlative(profile.Prefix, profile.Next, profile.Digits), StringComparison.OrdinalIgnoreCase))
+        {
+            profile.Next++;
+            Save(profile);
+        }
+        AddToInventory(name, serial, profile.Domain, result.Renamed ? "Unido" : "Unido sin cambiar el nombre: " + result.Error);
+        return (true, result);
+    }
+
     public static void AddToInventory(string name, string serial, string domain, string outcome)
     {
         var mac = NetworkInterface.GetAllNetworkInterfaces()

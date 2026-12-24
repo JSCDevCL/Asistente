@@ -34,6 +34,16 @@ public sealed partial class BackupPage : ModulePage
             Folder("Música", Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), false),
             Folder("Vídeos", Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), false),
             new("Favoritos de Chrome y Edge", "Los marcadores del perfil principal de cada navegador.", true, BookmarksAsync),
+            new("Firmas de correo", "Las firmas de Outlook de este usuario.", true, (dest, log) =>
+            {
+                log.Append($"{ProfileBackup.BackupSignatures(dest)} archivo(s)");
+                return Task.CompletedTask;
+            }),
+            new("Unidades e impresoras de red", "Qué carpetas e impresoras compartidas tiene conectadas. No guarda contraseñas.", true, async (dest, log) =>
+            {
+                var (printers, drives) = await ProfileBackup.BackupResourcesAsync(dest);
+                log.Append($"{printers} impresora(s), {drives} unidad(es)");
+            }),
             new("Claves Wi-Fi", "Exporta las redes guardadas con su clave en texto claro. Guarda el respaldo en un lugar seguro.", false, WifiAsync),
             new("Lista de programas (winget)", "Un archivo para volver a instalar los programas con «winget import».", true, WingetAsync),
         ];
@@ -45,8 +55,55 @@ public sealed partial class BackupPage : ModulePage
             Body.Children.Add(Kit.Card(box));
         }
 
+        Body.Children.Add(Kit.Card(Kit.Stack(10, Kit.Text("Traer a este equipo", 15, bold: true),
+            Kit.Muted("Restaura favoritos, firmas, unidades e impresoras desde un respaldo hecho con esta app."),
+            Kit.Row(_backups, Kit.Button("Restaurar respaldo", RestoreAsync)))));
         Body.Children.Add(_log);
         LoadDrives();
+    }
+
+    private readonly ComboBox _backups = new() { Width = 420, PlaceholderText = "No hay respaldos en los discos" };
+
+    private async Task RestoreAsync()
+    {
+        if (_busy || _backups.SelectedItem is not string backup)
+        {
+            Notify("Conecta el disco con el respaldo y pulsa «Actualizar discos».", InfoBarSeverity.Warning);
+            return;
+        }
+        if (!await Kit.ConfirmAsync(this, "¿Restaurar este respaldo?",
+                $"{backup}{Environment.NewLine}{Environment.NewLine}Los favoritos de Chrome y Edge se reemplazan (se guarda una copia). Las firmas, unidades e impresoras solo se agregan. Cierra los navegadores antes.", "Restaurar"))
+        {
+            return;
+        }
+
+        _busy = true;
+        _log.Children.Clear();
+        try
+        {
+            (string Title, Func<Task<string>> Run)[] steps =
+            [
+                ("Favoritos", () => Task.FromResult(ProfileBackup.RestoreBookmarks(backup))),
+                ("Firmas", () => Task.FromResult(ProfileBackup.RestoreSignatures(backup))),
+                ("Unidades e impresoras", () => ProfileBackup.RestoreResourcesAsync(backup)),
+            ];
+            foreach (var (title, run) in steps)
+            {
+                try
+                {
+                    _log.Children.Add(Kit.Muted($"{title}: {await run()}"));
+                }
+                catch (Exception ex)
+                {
+                    _log.Children.Add(Kit.Muted($"{title}: error, {ex.Message}"));
+                }
+            }
+            ActivityLog.Write("Respaldo restaurado desde " + backup);
+        }
+        finally
+        {
+            _busy = false;
+        }
     }
 
     private static Item Folder(string title, string path, bool isDefault)
@@ -72,6 +129,13 @@ public sealed partial class BackupPage : ModulePage
             ?? _drives.Items.OfType<ComboBoxItem>().FirstOrDefault(i => !((string)i.Content).EndsWith("(sistema)"))
             ?? _drives.Items.OfType<ComboBoxItem>().FirstOrDefault();
         _drives.SelectedItem = preferred;
+
+        _backups.Items.Clear();
+        foreach (var backup in ProfileBackup.Find(_drives.Items.OfType<ComboBoxItem>().Select(i => (string)i.Tag)))
+        {
+            _backups.Items.Add(backup);
+        }
+        _backups.SelectedIndex = _backups.Items.Count > 0 ? 0 : -1;
     }
 
     private async Task RunAsync()

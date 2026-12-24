@@ -20,6 +20,8 @@ public static class WhatsNew
         ["Iconos para usuarios"] = "1.3.0",
         ["Configurar Java"] = "1.3.0",
         ["Edge en modo IE"] = "1.3.0",
+        ["Preparar este equipo"] = "1.4.0",
+        ["Impresoras y unidades"] = "1.4.0",
     };
 
     private static string FilePath => Path.Combine(ActivityLog.Folder, "novedades.json");

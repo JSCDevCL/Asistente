@@ -20,7 +20,7 @@
         </Grid>
 
         <NavigationView x:Name="Nav" Grid.Row="1" IsSettingsVisible="False" IsBackButtonVisible="Collapsed"
-                        OpenPaneLength="260" SelectionChanged="Nav_SelectionChanged"
+                        OpenPaneLength="284" SelectionChanged="Nav_SelectionChanged"
                         PaneDisplayMode="Left" IsPaneToggleButtonVisible="False">
             <!-- Botón para contraer el menú: queda justo encima de "Registro de actividad". -->
             <NavigationView.PaneFooter>
@@ -34,8 +34,10 @@
             </NavigationView.PaneFooter>
             <!-- El logo va centrado sobre el menú y se oculta cuando este se contrae. -->
             <NavigationView.PaneCustomContent>
-                <Image Source="ms-appx:///Assets/logo.png" Height="64" HorizontalAlignment="Center" Margin="0,4,0,16"
-                       Visibility="{x:Bind Nav.IsPaneOpen, Mode=OneWay}" />
+                <StackPanel Visibility="{x:Bind Nav.IsPaneOpen, Mode=OneWay}">
+                    <Image Source="ms-appx:///Assets/logo.png" Height="64" HorizontalAlignment="Center" Margin="0,4,0,12" />
+                    <AutoSuggestBox x:Name="Search" PlaceholderText="Buscar herramienta" QueryIcon="Find" Margin="12,0,12,8" />
+                </StackPanel>
             </NavigationView.PaneCustomContent>
         </NavigationView>
     </Grid>

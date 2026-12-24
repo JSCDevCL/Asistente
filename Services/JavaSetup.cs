@@ -49,6 +49,8 @@ public static class JavaSetup
         return found;
     }
 
+    public static bool HasProfile => File.Exists(ProfileFile);
+
     public static JavaProfile Load()
     {
         try

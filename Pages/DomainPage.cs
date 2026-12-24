@@ -242,42 +242,16 @@ public sealed partial class DomainPage : ModulePage
 
         DomainJoin.Save(_profile);
         _join.IsEnabled = false;
-        var dns = DomainJoin.DnsServers(_profile.Dns);
-        if (dns.Length > 0)
-        {
-            await DomainJoin.SetDnsAsync(dns);
-        }
-
-        Notify("Buscando el controlador de dominio…", InfoBarSeverity.Informational);
-        if (!await DomainJoin.FindControllerAsync(_profile.Domain))
-        {
-            _join.IsEnabled = true;
-            await Kit.MessageAsync(this, "No se encuentra el dominio",
-                $"No hay respuesta de «{_profile.Domain}». No se cambió el nombre ni se unió el equipo."
-                + (dns.Length > 0 ? " El DNS quedó cambiado: puedes volver al automático en «Hosts y DNS»." : ""));
-            return;
-        }
-
-        Notify("Uniendo al dominio…", InfoBarSeverity.Informational);
-        var result = await DomainJoin.JoinAsync(_profile, name, password);
+        var (reached, result) = await DomainJoin.RunAsync(_profile, name, _serial, password,
+            message => Notify(message, InfoBarSeverity.Informational));
         if (!result.Joined)
         {
             _join.IsEnabled = true;
-            DomainJoin.AddToInventory(name, _serial, _profile.Domain, "Error: " + result.Error);
-            await Kit.MessageAsync(this, "No se pudo unir al dominio", result.Error);
+            await Kit.MessageAsync(this, reached ? "No se pudo unir al dominio" : "No se encuentra el dominio", result.Error);
             return;
         }
 
         _joined = true;
-        // El correlativo solo avanza cuando el equipo quedó unido.
-        if (_profile.NameMode == "correlativo" && result.Renamed
-            && name.Equals(DomainJoin.Correlative(_profile.Prefix, _profile.Next, _profile.Digits), StringComparison.OrdinalIgnoreCase))
-        {
-            _profile.Next++;
-            DomainJoin.Save(_profile);
-        }
-        DomainJoin.AddToInventory(name, _serial, _profile.Domain,
-            result.Renamed ? "Unido" : "Unido sin cambiar el nombre: " + result.Error);
         if (_profile.Kit.Length > 0)
         {
             DomainJoin.SavePending(new PendingSetup(result.Renamed ? name : Environment.MachineName, _profile.Kit));

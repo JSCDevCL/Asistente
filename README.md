@@ -12,7 +12,7 @@ Está pensada para el uso diario y para quien da soporte a otras personas: todo 
 
 La pantalla de inicio muestra en vivo el uso de **procesador, memoria, red y disco**.
 
-Las funciones están agrupadas en el menú de la izquierda. Cada una explica en una línea qué hace y qué toca.
+Las funciones están agrupadas en el menú de la izquierda. Cada una explica en una línea qué hace y qué toca. El menú tiene un **buscador** y cada grupo se **pliega** al pulsar su nombre. 🆕 *Nuevo en v1.4.0*
 
 ### Programas
 
@@ -68,12 +68,21 @@ Para preparar varios equipos escribiendo lo menos posible.
 
 | Módulo | Para qué sirve |
 |---|---|
-| **Unir a un dominio** | Une equipos a un dominio de Active Directory uno tras otro: guarda dominio, unidad organizativa, DNS y kit, y pone el nombre que escribas, uno correlativo o el de una lista por número de serie. La contraseña se pide cada vez y no se guarda. Lleva un inventario en CSV. 🆕 *Nuevo en v1.3.0* |
-| **Iconos para usuarios** | Copia al escritorio los accesos directos preparados en la carpeta «iconos» o en una carpeta compartida, para todos los usuarios o para uno. 🆕 *Nuevo en v1.3.0* |
-| **Configurar Java** | Para Java 8: desactiva las actualizaciones automáticas y agrega sitios permitidos para todos los usuarios, conservando los que ya había. Se puede deshacer. 🆕 *Nuevo en v1.3.0* |
-| **Edge en modo IE** | Abre en modo Internet Explorer los sitios que indiques, para todos los usuarios, conservando los que ya había. Se puede deshacer. 🆕 *Nuevo en v1.3.0* |
+| **Preparar este equipo** | Ejecuta en un solo paso lo ya guardado: impresoras y unidades, iconos, Java, Edge, kit y, al final, la unión al dominio. La contraseña se pide al empezar y no se guarda. 🆕 *Nuevo en v1.4.0* |
+| **Unir a un dominio** | Une equipos a un dominio de Active Directory uno tras otro: guarda dominio, unidad organizativa, DNS y kit, y pone el nombre que escribas, uno correlativo o el de una lista por número de serie. La contraseña se pide cada vez y no se guarda. Lleva un inventario en CSV. |
+| **Iconos para usuarios** | Copia al escritorio los accesos directos preparados en la carpeta «iconos» o en una carpeta compartida, para todos los usuarios o para uno. |
+| **Configurar Java** | Para Java 8: desactiva las actualizaciones automáticas y agrega sitios permitidos para todos los usuarios, conservando los que ya había. Se puede deshacer. |
+| **Edge en modo IE** | Abre en modo Internet Explorer los sitios que indiques, para todos los usuarios, conservando los que ya había. Se puede deshacer. |
+| **Impresoras y unidades** | Conecta impresoras compartidas para todos los usuarios y unidades de red al iniciar sesión. Una unidad marcada con `*` pide usuario y contraseña, que no se guardan. Se puede deshacer. 🆕 *Nuevo en v1.4.0* |
 
 <sub>Pulsa en el nombre para ver la captura.</sub>
+
+<details>
+<summary><b>Preparar este equipo</b> 🆕</summary>
+
+![Preparar este equipo](docs/img/preparar.png)
+
+</details>
 
 <details>
 <summary><b>Unir a un dominio</b></summary>
@@ -100,6 +109,13 @@ Para preparar varios equipos escribiendo lo menos posible.
 <summary><b>Edge en modo IE</b></summary>
 
 ![Edge en modo IE](docs/img/edge-ie.png)
+
+</details>
+
+<details>
+<summary><b>Impresoras y unidades</b> 🆕</summary>
+
+![Impresoras y unidades](docs/img/recursos.png)
 
 </details>
 
@@ -163,7 +179,7 @@ Para preparar varios equipos escribiendo lo menos posible.
 | **Windows Update** | Actualizaciones pendientes, historial y reparación del servicio. |
 | **Impresoras** | Reiniciar la cola, vaciar trabajos atascados, página de prueba y cambiar la predeterminada. |
 | **Procesos y puertos** | Qué programa gasta memoria (con su icono) y qué puertos tiene abiertos; indica si un puerto es visible desde la red. |
-| **Respaldo rápido** | Copia tus carpetas importantes a otro disco o a un pendrive. |
+| **Respaldo rápido** | Copia tus carpetas importantes a otro disco o a un pendrive. También respalda y restaura favoritos de Chrome y Edge, firmas de correo, unidades e impresoras de red. 🆕 *Nuevo en v1.4.0* |
 | **Tareas programadas** | Programa mantenimiento automático y consulta **todas** las tareas del equipo: puedes ejecutarlas, deshabilitarlas o eliminarlas. |
 
 <sub>Pulsa en el nombre para ver la captura.</sub>
@@ -239,7 +255,7 @@ Para preparar varios equipos escribiendo lo menos posible.
 | **Diagnóstico de red** | Prueba la conexión, limpia el caché DNS, renueva la IP, restablece la red y muestra las redes Wi-Fi guardadas (con código QR para compartirlas). Mide además la velocidad de Internet: latencia, bajada y subida. |
 | **Hosts y DNS** | Cambia el servidor DNS con un clic y edita el archivo `hosts` con copia de seguridad automática. |
 | **Seguridad** | Revisa Defender, firewall, BitLocker y UAC; permite actualizar firmas o lanzar un análisis. |
-| **Equipos remotos** | Consulta, abre y reinicia otros equipos de tu red. |
+| **Equipos remotos** | Consulta, abre y reinicia otros equipos de tu red. Trae la lista del dominio, saca un inventario a CSV, compara con el anterior, busca un programa en todos y enciende equipos con Wake-on-LAN. 🆕 *Nuevo en v1.4.0* |
 
 <sub>Pulsa en el nombre para ver la captura.</sub>
 
@@ -305,7 +321,7 @@ Para preparar varios equipos escribiendo lo menos posible.
 
 **Requisitos:** Windows 10 (versión 2004 o posterior) o Windows 11, de 64 bits. No hace falta instalar .NET ni nada adicional.
 
-### Modo portátil 🆕 *Nuevo en v1.3.0*
+### Modo portátil
 
 En **Acerca de la app** pulsa **Activar modo portátil**: se crea la carpeta `datos` junto al programa y ahí quedan ajustes, perfiles, kit e inventario, para llevarlos en un pendrive. El registro y los valores originales de cada equipo se guardan en una subcarpeta propia. Para volver atrás, borra la carpeta `datos`.
 
@@ -336,7 +352,7 @@ En **Actualizaciones**, el botón **⋯** de cada programa permite **omitir esa 
 Al abrir la app, si hay una versión nueva, aparece un **aviso** (una sola vez por versión; «Más tarde» no vuelve a molestar).
 
 <details>
-<summary><b>Aviso de versión nueva</b> 🆕</summary>
+<summary><b>Aviso de versión nueva</b></summary>
 
 ![Aviso de versión nueva](docs/img/aviso-version.png)
 
@@ -345,7 +361,7 @@ Al abrir la app, si hay una versión nueva, aparece un **aviso** (una sola vez p
 En **Acerca de la app** pulsa **Comprobar actualizaciones**. Si hay una versión nueva, la app muestra sus **novedades con formato** y un botón **Actualizar**: descarga la versión, comprueba su integridad, se reemplaza a sí misma y se vuelve a abrir. No tienes que configurar nada. Las versiones se publican en las [Releases del proyecto](https://github.com/JSCDevCL/Asistente/releases), y cuando hay una nueva el menú lo marca con «(nueva versión)».
 
 <details>
-<summary><b>Novedades de la versión en la app</b> 🆕</summary>
+<summary><b>Novedades de la versión en la app</b></summary>
 
 ![Novedades de la versión](docs/img/notas-version.png)
 
@@ -358,8 +374,9 @@ En **Acerca de la app** pulsa **Comprobar actualizaciones**. Si hay una versión
 - La app **no envía datos tuyos a ningún servidor**. Los informes y copias para IA solo se copian a tu portapapeles o se guardan en tu Escritorio, y tú decides qué hacer con ellos.
 - Las conexiones a internet son las de `winget` (para buscar y descargar programas), la comprobación de versiones nuevas en GitHub y, solo si pulsas «Medir velocidad», los servidores de Cloudflare (`speed.cloudflare.com`), que ven tu dirección IP.
 - Sus ajustes se guardan en `%LOCALAPPDATA%\JSCDevAsistente`, o en la carpeta `datos` junto al programa en modo portátil.
-- Las contraseñas que pide (dominio o carpeta compartida) se usan en el momento y **no se guardan**.
-- El inventario de equipos preparados incluye nombre, número de serie y dirección MAC: trata el pendrive como un documento interno.
+- Las contraseñas que pide (dominio, carpeta compartida o unidad de red) se usan en el momento y **no se guardan**.
+- Los inventarios incluyen nombre, número de serie, direcciones IP y MAC, usuario y programas instalados de cada equipo: trata esos archivos como documentos internos.
+- El inventario de otros equipos puede generar una alerta de seguridad: hazlo con autorización de quien administra la red.
 
 ---
 
