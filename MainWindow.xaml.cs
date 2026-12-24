@@ -32,10 +32,12 @@ public sealed partial class MainWindow : Window
             new("Kit para PC nuevo", "Perfiles de instalación", "\uE7B8", () => new KitPage(), "Programas"),
             new("Programas de inicio", "Qué arranca con Windows", "\uE7E8", () => new StartupPage(), "Programas"),
 
+            new("Preparar este equipo", "Todo el despliegue de una vez", "\uE768", () => new PreparePage(), "Despliegue"),
             new("Unir a un dominio", "Preparar equipos en serie", "\uE968", () => new DomainPage(), "Despliegue"),
             new("Iconos para usuarios", "Accesos directos al escritorio", "\uE8A7", () => new IconsPage(), "Despliegue"),
             new("Configurar Java", "Actualizaciones y sitios permitidos", "\uE943", () => new JavaPage(), "Despliegue"),
             new("Edge en modo IE", "Sitios que necesitan IE", "\uE774", () => new EdgePage(), "Despliegue"),
+            new("Impresoras y unidades", "Recursos de red por equipo", "\uE8CE", () => new ResourcesPage(), "Despliegue"),
 
             new("Información del equipo", "Datos para soporte, con informe", "\uE7F8", () => new SystemInfoPage(), "Diagnóstico"),
             new("Informe para soporte", "Todo el equipo en un texto, para IA", "\uE9D9", () => new ReportPage(), "Diagnóstico"),
@@ -67,15 +69,7 @@ public sealed partial class MainWindow : Window
             _modules.Add(new("Equipo ASUS", "Herramientas, servicios y BIOS", "\uE7F4", () => new AsusPage(), "Herramientas"));
         }
 
-        Nav.MenuItems.Add(Item("Inicio", "\uE80F"));
-        foreach (var group in _modules.GroupBy(m => m.Group))
-        {
-            Nav.MenuItems.Add(new NavigationViewItemHeader { Content = group.Key });
-            foreach (var module in group)
-            {
-                Nav.MenuItems.Add(Item(module.Title, module.Glyph));
-            }
-        }
+        BuildMenu();
 
         Nav.FooterMenuItems.Add(Item("Registro de actividad", "\uE81C"));
         _aboutItem = Item("Acerca de la app", "\uE946");
@@ -107,6 +101,115 @@ public sealed partial class MainWindow : Window
             await CheckAppUpdateAsync();
         };
         Nav.Loaded += ready;
+    }
+
+    private static string CollapsedFile => Path.Combine(Services.ActivityLog.Folder, "menu-contraido.json");
+    private readonly HashSet<string> _collapsed = LoadCollapsed();
+
+    // Cada grupo es una entrada que no abre pantalla: al pulsarla muestra u oculta las suyas.
+    private void BuildMenu()
+    {
+        Search.TextChanged += (_, _) => UpdateMenu();
+        Search.QuerySubmitted += (_, _) =>
+        {
+            if (_modules.FirstOrDefault(Matches) is { } module)
+            {
+                Search.Text = "";
+                Open(module);
+            }
+        };
+
+        Nav.MenuItems.Add(Item("Inicio", "\uE80F"));
+        foreach (var group in _modules.GroupBy(m => m.Group))
+        {
+            var header = new NavigationViewItem
+            {
+                Content = new TextBlock { Text = group.Key, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold },
+                Tag = "grupo:" + group.Key,
+                SelectsOnInvoked = false,
+                Icon = new FontIcon { FontSize = 12 },
+            };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(header, "Grupo " + group.Key);
+            Nav.MenuItems.Add(header);
+            foreach (var module in group)
+            {
+                Nav.MenuItems.Add(Item(module.Title, module.Glyph));
+            }
+        }
+
+        Nav.ItemInvoked += (_, args) =>
+        {
+            if (args.InvokedItemContainer is { Tag: string tag } && tag.StartsWith("grupo:", StringComparison.Ordinal))
+            {
+                var group = tag["grupo:".Length..];
+                if (!_collapsed.Remove(group))
+                {
+                    _collapsed.Add(group);
+                }
+                SaveCollapsed();
+                UpdateMenu();
+            }
+        };
+        UpdateMenu();
+    }
+
+    // Se ignoran mayúsculas y tildes: «reparacion» encuentra «Reparación».
+    private bool Matches(Module module)
+    {
+        var text = Search.Text.Trim();
+        const System.Globalization.CompareOptions options =
+            System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace;
+        var compare = System.Globalization.CultureInfo.InvariantCulture.CompareInfo;
+        return text.Length > 0 && (compare.IndexOf(module.Title, text, options) >= 0 || compare.IndexOf(module.Description, text, options) >= 0);
+    }
+
+    private void UpdateMenu()
+    {
+        var searching = Search.Text.Trim().Length > 0;
+        foreach (var item in Nav.MenuItems.OfType<NavigationViewItem>())
+        {
+            var tag = (string)item.Tag;
+            bool visible;
+            if (tag.StartsWith("grupo:", StringComparison.Ordinal))
+            {
+                var group = tag["grupo:".Length..];
+                ((FontIcon)item.Icon).Glyph = _collapsed.Contains(group) ? "\uE76C" : "\uE70D";
+                visible = !searching;
+            }
+            else
+            {
+                var module = _modules.FirstOrDefault(m => m.Title == tag);
+                visible = module is null ? !searching : searching ? Matches(module) : !_collapsed.Contains(module.Group);
+            }
+            item.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        }
+    }
+
+    private static HashSet<string> LoadCollapsed()
+    {
+        try
+        {
+            return File.Exists(CollapsedFile)
+                ? System.Text.Json.JsonSerializer.Deserialize<HashSet<string>>(File.ReadAllText(CollapsedFile)) ?? []
+                : [];
+        }
+        catch (Exception ex) when (ex is System.Text.Json.JsonException or IOException or UnauthorizedAccessException)
+        {
+            return [];
+        }
+    }
+
+    private void SaveCollapsed()
+    {
+        try
+        {
+            Directory.CreateDirectory(Services.ActivityLog.Folder);
+            File.WriteAllText(CollapsedFile, System.Text.Json.JsonSerializer.Serialize(_collapsed));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Sin poder guardarlo, el menú vuelve a salir desplegado.
+        }
     }
 
     /// <summary>Tras unir un equipo al dominio y reiniciar, ofrece seguir con su kit de programas.</summary>

@@ -60,6 +60,25 @@ public sealed partial class KitPage : ModulePage
         return names;
     }
 
+    /// <summary>Programas de un perfil, con los cambios que haya guardado el usuario.</summary>
+    public static IReadOnlyList<string> ProfileIds(string name)
+    {
+        try
+        {
+            if (File.Exists(ProfilesFile)
+                && JsonSerializer.Deserialize<Dictionary<string, List<string>>>(File.ReadAllText(ProfilesFile)) is { } saved
+                && saved.TryGetValue(name, out var ids))
+            {
+                return ids;
+            }
+        }
+        catch (Exception ex) when (ex is JsonException or IOException)
+        {
+            // Sin el archivo, quedan los de fábrica.
+        }
+        return name == MyKit && Read(KitFile) is { } mine ? mine : Presets.GetValueOrDefault(name) ?? [];
+    }
+
     /// <summary>Perfil con el que se abrirá la pantalla (al continuar la preparación de un equipo).</summary>
     public static string? Requested { get; set; }
 
