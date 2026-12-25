@@ -58,6 +58,7 @@ public sealed partial class MainWindow : Window
             new("Diagnóstico de red", "Conexión, DNS, Wi-Fi y QR", "\uE968", () => new NetworkPage(), "Red y seguridad"),
             new("Hosts y DNS", "Cambia el DNS y edita hosts", "\uE774", () => new HostsDnsPage(), "Red y seguridad"),
             new("Seguridad", "Defender, firewall, BitLocker", "\uE72E", () => new SecurityPage(), "Red y seguridad"),
+            new("Virus y amenazas", "Analiza y limpia avisos falsos", "\uEA18", () => new ThreatsPage(), "Red y seguridad"),
             new("Equipos remotos", "Consulta y reinicia otros PC", "\uE8AF", () => new RemotePage(), "Red y seguridad"),
 
             new("Accesos rápidos", "Herramientas de Windows", "\uE71B", () => new ShortcutsPage(), "Herramientas"),
