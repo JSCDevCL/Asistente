@@ -19,16 +19,17 @@ public sealed partial class ThreatsPage : ModulePage
 
     private readonly StackPanel _threats = new() { Spacing = 8 };
     private readonly StackPanel _review = new() { Spacing = 8 };
-    private readonly TextBlock _status = Kit.Muted("");
-    private readonly ProgressRing _ring = new() { IsActive = false, Width = 20, Height = 20 };
+    private readonly ScanStatus _status;
     private readonly TextBox _path = new() { PlaceholderText = @"Carpeta o unidad, p. ej. E:\", Width = 320 };
     private readonly List<(CheckBox Box, Finding Finding)> _checks = [];
     private readonly StringBuilder _threatReport = new();
     private readonly StringBuilder _reviewReport = new();
     private bool _working;
+    private bool _cancelled;
 
     public ThreatsPage() : base("Virus y amenazas", "Analiza con Microsoft Defender y limpia los avisos falsos de «tu equipo tiene virus».")
     {
+        _status = new ScanStatus(CancelAsync);
         Actions.Children.Add(Kit.Button("Revisar avisos falsos", ReviewAsync, accent: true));
         Actions.Children.Add(Portapapeles.Button("Copiar para IA", () => Portapapeles.WithPrompt(
             $"Windows {Environment.OSVersion.Version}, revisión de amenazas:\n{_threatReport}{_reviewReport}")));
@@ -36,37 +37,93 @@ public sealed partial class ThreatsPage : ModulePage
         Body.Children.Add(Kit.Muted("No pulses los avisos sospechosos ni llames a los teléfonos que muestren. Si ya se entregó una contraseña, un pago o acceso remoto, cambia las contraseñas desde otro equipo."));
         Body.Children.Add(Kit.ActionCard("Antivirus de Windows", "Análisis con Microsoft Defender. El completo puede tardar horas.",
             Kit.Button("Actualizar firmas", () => DefenderAsync("Update-MpSignature", "Actualizando firmas…", "Firmas actualizadas")),
-            Kit.Button("Análisis rápido", () => DefenderAsync("Start-MpScan -ScanType QuickScan", "Análisis rápido en curso…", "Análisis terminado")),
-            Kit.Button("Análisis completo", () => DefenderAsync("Start-MpScan -ScanType FullScan", "Análisis completo en curso…", "Análisis terminado")),
+            Kit.Button("Análisis rápido", () => DefenderAsync("Start-MpScan -ScanType QuickScan", "Análisis rápido en curso…", "Análisis rápido terminado", "Quick")),
+            Kit.Button("Análisis completo", () => DefenderAsync("Start-MpScan -ScanType FullScan", "Análisis completo en curso…", "Análisis completo terminado", "Full")),
             Kit.Button("Análisis sin conexión", OfflineAsync)));
+        Body.Children.Add(_status);
         Body.Children.Add(Kit.Row(_path, Kit.Button("Analizar carpeta", ScanPathAsync)));
-        Body.Children.Add(Kit.Row(_ring, _status));
         Body.Children.Add(_threats);
         Body.Children.Add(_review);
         _ = LoadThreatsAsync();
     }
 
-    private void Working(string message)
-    {
-        _working = message.Length > 0;
-        _ring.IsActive = _working;
-        _status.Text = message;
-    }
-
-    private async Task DefenderAsync(string command, string running, string done)
+    /// <param name="kind">«Quick» o «Full» para los análisis que se pueden cancelar y comparar con el anterior.</param>
+    private async Task DefenderAsync(string command, string running, string done, string? kind = null)
     {
         if (_working)
         {
             Notify("Espera a que termine lo que está en curso.", InfoBarSeverity.Warning);
             return;
         }
-        Working(running);
-        var (code, output) = await Shell.PowerShellAsync("$ErrorActionPreference='Stop'; " + command);
-        Working("");
-        ActivityLog.Write($"Defender: {command} (código {code})");
-        Notify(code == 0 ? done + "." : "No se pudo completar: " + output.Trim().Split('\n')[0],
-            code == 0 ? InfoBarSeverity.Success : InfoBarSeverity.Error);
+        _working = true;
+        _cancelled = false;
+        _status.Start(running, canCancel: kind is not null);
+        if (kind is not null)
+        {
+            // Antes de empezar: al arrancar el análisis, Windows ya cambia estos datos.
+            await ShowLastDurationAsync(kind);
+        }
+
+        var (code, output) = _cancelled
+            ? (0, "")
+            : await Shell.PowerShellAsync("$ErrorActionPreference='Stop'; " + command);
+        _working = false;
+        ActivityLog.Write($"Defender: {command} ({(_cancelled ? "cancelado" : $"código {code}")})");
+        if (_cancelled)
+        {
+            _status.Finish("Análisis cancelado");
+        }
+        else if (code == 0)
+        {
+            _status.Finish(done);
+        }
+        else
+        {
+            _status.Finish("No se pudo completar");
+            Notify("No se pudo completar: " + output.Trim().Split('\n')[0], InfoBarSeverity.Error);
+        }
         await LoadThreatsAsync();
+    }
+
+    private async Task ShowLastDurationAsync(string kind)
+    {
+        try
+        {
+            var data = await Shell.QueryAsync($$"""
+                $s = Get-MpComputerStatus
+                @{ seconds = if ($s.{{kind}}ScanEndTime -gt $s.{{kind}}ScanStartTime) { [int]($s.{{kind}}ScanEndTime - $s.{{kind}}ScanStartTime).TotalSeconds } else { 0 } }
+                """);
+            if (data.Int("seconds") is > 0 and var seconds)
+            {
+                _status.Reference($"Como referencia, el anterior tardó {ScanStatus.Duration(TimeSpan.FromSeconds(seconds))}. Puedes usar otros módulos mientras tanto.");
+                return;
+            }
+        }
+        catch (Exception)
+        {
+            // Es solo orientativo: sin el dato, el análisis sigue igual.
+        }
+        _status.Reference("Puedes usar otros módulos mientras tanto.");
+    }
+
+    private async Task CancelAsync()
+    {
+        _cancelled = true;
+        var tool = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), @"Windows Defender\MpCmdRun.exe");
+        try
+        {
+            var (code, _) = await Shell.RunAsync(tool, "-Scan", "-Cancel");
+            if (code != 0)
+            {
+                _cancelled = false;
+                Notify("Defender no dejó cancelar el análisis.", InfoBarSeverity.Warning);
+            }
+        }
+        catch (Exception ex)
+        {
+            _cancelled = false;
+            Notify("No se pudo cancelar: " + ex.Message, InfoBarSeverity.Error);
+        }
     }
 
     private async Task ScanPathAsync()
@@ -77,7 +134,7 @@ public sealed partial class ThreatsPage : ModulePage
             Notify("Esa carpeta o unidad no existe.", InfoBarSeverity.Warning);
             return;
         }
-        await DefenderAsync("Start-MpScan -ScanType CustomScan -ScanPath " + Shell.PsQuote(path), "Analizando " + path + "…", "Análisis terminado");
+        await DefenderAsync("Start-MpScan -ScanType CustomScan -ScanPath " + Shell.PsQuote(path), "Analizando " + path + "…", "Análisis de " + path + " terminado");
     }
 
     private async Task OfflineAsync()
