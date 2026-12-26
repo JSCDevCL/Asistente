@@ -256,7 +256,7 @@ Para preparar varios equipos escribiendo lo menos posible.
 | **Hosts y DNS** | Cambia el servidor DNS con un clic y edita el archivo `hosts` con copia de seguridad automática. |
 | **Seguridad** | Revisa Defender, firewall, BitLocker y UAC; permite actualizar firmas o lanzar un análisis. |
 | **Equipos remotos** | Consulta, abre y reinicia otros equipos de tu red. Trae la lista del dominio, saca un inventario a CSV, compara con el anterior, busca un programa en todos y enciende equipos con Wake-on-LAN. |
-| **Virus y amenazas** | Analiza con Microsoft Defender (rápido, completo, una carpeta o sin conexión) y revisa lo que causa los avisos falsos de «tu equipo tiene virus»: notificaciones de páginas, extensiones, arranques, accesos directos y exclusiones. Solo quita lo que marques. 🆕 *Nuevo en v1.5.0* |
+| **Virus y amenazas** | Analiza con Microsoft Defender (rápido, completo, una carpeta o sin conexión) y revisa lo que causa los avisos falsos de «tu equipo tiene virus»: notificaciones de páginas, extensiones, arranques, accesos directos y exclusiones. Solo quita lo que marques. Mientras analiza muestra el tiempo, la actividad de Defender y permite cancelar. 🆕 *Nuevo en v1.5.1: avance del análisis* |
 
 <sub>Pulsa en el nombre para ver la captura.</sub>
 
