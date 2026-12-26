@@ -1,7 +1,9 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Net;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace AsistenteWindows.Services;
 
@@ -90,6 +92,7 @@ public static class Shell
         if (file == PowerShellPath)
         {
             info.StandardOutputEncoding = Encoding.UTF8;
+            info.StandardErrorEncoding = Encoding.UTF8;
         }
         foreach (var argument in arguments)
         {
@@ -100,7 +103,25 @@ public static class Shell
         var output = process.StandardOutput.ReadToEndAsync();
         var error = process.StandardError.ReadToEndAsync();
         await process.WaitForExitAsync();
-        return (process.ExitCode, await output + await error);
+        return (process.ExitCode, await output + PlainError(await error));
+    }
+
+    /// <summary>
+    /// PowerShell entrega sus errores como XML («#&lt; CLIXML») cuando se redirigen. Deja solo el texto,
+    /// para que el mensaje que ve el usuario sea el error de verdad.
+    /// </summary>
+    public static string PlainError(string error)
+    {
+        var start = error.IndexOf("#< CLIXML", StringComparison.Ordinal);
+        if (start < 0)
+        {
+            return error;
+        }
+
+        var text = string.Concat(Regex.Matches(error[start..], "<S S=\"Error\">(.*?)</S>", RegexOptions.Singleline)
+            .Select(m => m.Groups[1].Value));
+        text = Regex.Replace(text, "_x([0-9A-Fa-f]{4})_", m => ((char)Convert.ToInt32(m.Groups[1].Value, 16)).ToString());
+        return error[..start] + WebUtility.HtmlDecode(text);
     }
 
     /// <summary>
