@@ -14,7 +14,17 @@ public sealed partial class ThreatsPage : ModulePage
         $list = @(); try { $list = @(Get-MpThreatDetection -ErrorAction Stop | Sort-Object InitialDetectionTime -Descending | Select-Object -First 30 | ForEach-Object {
           $t = $names["$($_.ThreatID)"]
           @{ name = "$($t.name)"; active = [bool]$t.active; when = "$($_.InitialDetectionTime.ToString('yyyy-MM-dd HH:mm'))"; where = ($_.Resources -join '; ') } }) } catch { }
-        @{ other = ($other -join ', '); threats = @($list) }
+        $s = $null; try { $s = Get-MpComputerStatus -ErrorAction Stop } catch { }
+        @{ other = ($other -join ', '); defender = [bool]($s -and $s.AMServiceEnabled -and $s.AntivirusEnabled); threats = @($list) }
+        """;
+
+    /// <summary>Quita lo que suele dejar Defender apagado cuando no hay otro antivirus y lo vuelve a arrancar.</summary>
+    private const string EnableScript = """
+        $base = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender'
+        foreach ($name in 'DisableAntiSpyware','DisableAntiVirus') { Remove-ItemProperty -Path $base -Name $name -ErrorAction SilentlyContinue }
+        foreach ($name in 'DisableRealtimeMonitoring','DisableBehaviorMonitoring','DisableOnAccessProtection','DisableIOAVProtection') { Remove-ItemProperty -Path "$base\Real-Time Protection" -Name $name -ErrorAction SilentlyContinue }
+        Start-Service WinDefend -ErrorAction SilentlyContinue
+        try { Set-MpPreference -DisableRealtimeMonitoring $false -ErrorAction Stop } catch { [Console]::Out.WriteLine($_.Exception.Message); exit 1 }
         """;
 
     private readonly StackPanel _threats = new() { Spacing = 8 };
@@ -26,6 +36,7 @@ public sealed partial class ThreatsPage : ModulePage
     private readonly StringBuilder _reviewReport = new();
     private bool _working;
     private bool _cancelled;
+    private string _defenderOff = "";
 
     public ThreatsPage() : base("Virus y amenazas", "Analiza con Microsoft Defender y limpia los avisos falsos de «tu equipo tiene virus».")
     {
@@ -66,7 +77,7 @@ public sealed partial class ThreatsPage : ModulePage
 
         var (code, output) = _cancelled
             ? (0, "")
-            : await Shell.PowerShellAsync("$ErrorActionPreference='Stop'; " + command);
+            : await Shell.PowerShellAsync("$ErrorActionPreference='Stop'; try { " + command + " } catch { [Console]::Out.WriteLine($_.Exception.Message); exit 1 }");
         _working = false;
         ActivityLog.Write($"Defender: {command} ({(_cancelled ? "cancelado" : $"código {code}")})");
         if (_cancelled)
@@ -79,8 +90,9 @@ public sealed partial class ThreatsPage : ModulePage
         }
         else
         {
-            _status.Finish("No se pudo completar");
-            Notify("No se pudo completar: " + output.Trim().Split('\n')[0], InfoBarSeverity.Error);
+            // El motivo se queda en el panel: un aviso de 5 segundos no da tiempo a leerlo.
+            var hint = _defenderOff.Length > 0 ? _defenderOff + " Pulsa «Activar Defender» más abajo." : "";
+            _status.Finish("No se pudo completar", $"{output.Trim()} {hint}".Trim());
         }
         await LoadThreatsAsync();
     }
@@ -146,6 +158,45 @@ public sealed partial class ThreatsPage : ModulePage
         }
     }
 
+    private async Task EnableDefenderAsync(string other)
+    {
+        if (other.Length > 0)
+        {
+            // Con otro antivirus registrado, Windows no permite forzar Defender: solo el examen periódico.
+            if (await Kit.ConfirmAsync(this, "Activar el examen periódico",
+                    $"Mientras {other} esté instalado, Windows mantiene Defender apagado y la app no puede forzarlo. " +
+                    "Sí se puede usar a la vez para analizar:\n\n" +
+                    "1. En Seguridad de Windows, despliega «Opciones de Antivirus de Microsoft Defender».\n" +
+                    "2. Activa «Examen periódico».\n" +
+                    "3. Vuelve aquí y pulsa «Volver a comprobar».\n\n" +
+                    "Si esa opción no aparece, desinstala el otro antivirus: Defender se activa solo.",
+                    "Abrir Seguridad de Windows", acceptIsDefault: true))
+            {
+                Shell.Open("windowsdefender://threat");
+            }
+            return;
+        }
+
+        if (!await Kit.ConfirmAsync(this, "¿Activar Defender?",
+                "Se quitan las directivas locales que lo desactivan, se arranca su servicio y se enciende la protección en tiempo real.",
+                "Activar", acceptIsDefault: true))
+        {
+            return;
+        }
+        var (code, output) = await Shell.PowerShellAsync(EnableScript);
+        ActivityLog.Write($"Defender: activar (código {code})");
+        await LoadThreatsAsync();
+        if (_defenderOff.Length == 0)
+        {
+            Notify("Defender quedó activado.");
+        }
+        else
+        {
+            await Kit.MessageAsync(this, "Defender sigue desactivado",
+                (output.Trim() + "\n\nReinicia el equipo y vuelve a comprobar. Si es de un dominio, puede que una directiva lo esté desactivando.").Trim());
+        }
+    }
+
     private async Task LoadThreatsAsync()
     {
         try
@@ -153,7 +204,19 @@ public sealed partial class ThreatsPage : ModulePage
             var data = await Shell.QueryAsync(ThreatsScript);
             _threats.Children.Clear();
             _threatReport.Clear();
-            if (data.Str("other") is { Length: > 0 } other)
+            var other = data.Str("other");
+            var on = data.Flag("defender");
+            _defenderOff = on ? ""
+                : other.Length > 0 ? $"Defender está desactivado porque este equipo usa {other}."
+                : "Defender está desactivado en este equipo.";
+            if (!on)
+            {
+                _threats.Children.Add(Kit.Card(Kit.Stack(8,
+                    Kit.Text(_defenderOff + " «Revisar avisos falsos» sí funciona.", brush: "WarnBrush"),
+                    Kit.Row(Kit.Button("Activar Defender", () => EnableDefenderAsync(other), accent: true),
+                        Kit.Button("Volver a comprobar", LoadThreatsAsync)))));
+            }
+            else if (other.Length > 0)
             {
                 _threats.Children.Add(Kit.Text($"Este equipo tiene otro antivirus ({other}): analiza y limpia con él.", brush: "WarnBrush"));
             }

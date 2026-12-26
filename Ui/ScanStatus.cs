@@ -58,12 +58,17 @@ public sealed partial class ScanStatus : UserControl
     public void Reference(string text) => _reference.Text = text;
 
     /// <summary>Deja a la vista cómo terminó, hasta la siguiente operación.</summary>
-    public void Finish(string result)
+    public void Finish(string result, string detail = "")
     {
         _timer.Stop();
         _watch.Stop();
         _title.Text = result;
         _reference.Text = $"Terminó a las {DateTime.Now:HH:mm} · duró {Duration(_watch.Elapsed)}.";
+        if (detail.Length > 0)
+        {
+            _reference.Text = detail + Environment.NewLine + _reference.Text;
+        }
+        _reference.IsTextSelectionEnabled = true;
         _bar.IsIndeterminate = false;
         _bar.Visibility = _elapsed.Visibility = _activity.Visibility = _cancel.Visibility = Visibility.Collapsed;
     }
